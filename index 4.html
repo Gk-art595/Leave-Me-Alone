@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Me Alone Movement | Digital Command Center</title>
+  <style>
+    :root {
+      --obsidian: #050B1A;
+      --navy-deep: #091533;
+      --navy-card: #0F214D;
+      --navy-border: #1E3A8A;
+      --gold: #EAB308;
+      --gold-bright: #FACC15;
+      --crimson: #DC2626;
+      --crimson-glow: rgba(220, 38, 38, 0.25);
+      --emerald: #059669;
+      --emerald-glow: rgba(5, 150, 105, 0.22);
+      --ivory: #FAF8F5;
+      --parchment: #F3EFE6;
+      --text-light: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dark: #0F172A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--obsidian);
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    /* COMMAND TOP BAR (5 CLEAN FRONT-DOOR ITEMS) */
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(5, 11, 26, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+    }
+    .nav-wrap {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .shield {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #B45309);
+      color: var(--obsidian); font-weight: 900; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.4);
+    }
+    .brand-name { font-weight: 900; font-size: 14px; letter-spacing: 0.8px; display: block; color: #fff; }
+    .brand-tag { font-size: 11px; color: var(--gold-bright); font-weight: 600; display: block; }
+
+    .nav-menu { display: flex; align-items: center; gap: 18px; }
+    .nav-link {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: #E2E8F0; cursor: pointer;
+      background: none; border: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .nav-link:hover { color: var(--gold-bright); }
+    .btn-give {
+      background: linear-gradient(135deg, var(--gold), #CA8A04);
+      color: var(--obsidian); font-weight: 900; font-size: 11px;
+      padding: 10px 16px; border-radius: 6px; text-transform: uppercase;
+      letter-spacing: 0.7px; box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
+    }
+    .mobile-toggle {
+      display: none; background: var(--navy-card); border: 1px solid var(--navy-border);
+      color: var(--gold); padding: 8px 12px; border-radius: 6px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+
+    /* EXPANDABLE MINISTRIES COMMAND DRAWER */
+    .drawer {
+      display: none; background: var(--navy-deep);
+      border-top: 1px solid rgba(234, 179, 8, 0.25);
+      border-bottom: 2px solid var(--gold);
+      padding: 24px 0;
+    }
+    .drawer.open { display: block; }
+    .drawer-top {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+      padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .quick-pill {
+      padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      background: rgba(234, 179, 8, 0.14); border: 1px solid var(--gold); color: var(--gold-bright);
+    }
+    .drawer-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;
+    }
+    .acc-item {
+      background: var(--navy-card); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px; overflow: hidden;
+    }
+    .acc-btn {
+      width: 100%; text-align: left; padding: 12px 14px;
+      background: none; border: none; color: #fff; font-weight: 800;
+      font-size: 13px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .acc-btn span.arrow { color: var(--gold); font-size: 12px; }
+    .acc-body {
+      display: none; padding: 0 14px 12px; font-size: 12px; color: #CBD5E1;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .acc-item.expanded .acc-body { display: block; padding-top: 10px; }
+    .acc-body li { margin-left: 16px; margin-bottom: 4px; }
+
+    /* COMMAND CENTER HERO WITH REAL PEOPLE VISUALS */
+    .hero {
+      background: radial-gradient(circle at top right, #172E6E 0%, var(--obsidian) 65%);
+      padding: 48px 0 0; border-bottom: 1px solid rgba(234, 179, 8, 0.25);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px;
+      align-items: center; padding-bottom: 48px;
+    }
+    .status-bar {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(5, 150, 105, 0.2); border: 1px solid var(--emerald);
+      color: #6EE7B7; font-size: 11px; font-weight: 800; padding: 5px 12px;
+      border-radius: 999px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10B981;
+      box-shadow: 0 0 8px #10B981;
+    }
+    .hero h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; line-height: 1.15; margin-bottom: 16px; }
+    .hero h1 span { color: var(--gold-bright); }
+    .hero p { color: #CBD5E1; font-size: 16px; margin-bottom: 24px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .btn-primary {
+      background: var(--gold); color: var(--obsidian); font-weight: 900;
+      padding: 13px 20px; border-radius: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    .btn-urgent {
+      background: var(--crimson); color: #fff; font-weight: 900;
+      padding: 13px 20px; border-radius: 8px; font-size: 12px; text-transform: uppercase;
+      letter-spacing: 0.6px; box-shadow: 0 0 20px var(--crimson-glow);
+    }
+
+    /* LIVE COMMAND TELEMETRY STRIP */
+    .telemetry {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .tele-box {
+      background: rgba(15, 33, 77, 0.75); border: 1px solid rgba(234, 179, 8, 0.25);
+      border-radius: 8px; padding: 12px;
+    }
+    .tele-num { font-size: 20px; font-weight: 900; color: var(--gold-bright); display: block; }
+    .tele-lbl { font-size: 11px; color: #94A3B8; text-transform: uppercase; font-weight: 700; }
+
+    /* REAL PEOPLE PHOTO COLLAGE PANEL */
+    .photo-panel {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .photo-card {
+      position: relative; border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(234, 179, 8, 0.35); height: 185px;
+      background: var(--navy-card);
+    }
+    .photo-card.tall { grid-column: span 2; height: 210px; }
+    .photo-card img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: brightness(0.86) contrast(1.06);
+    }
+    .photo-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(5, 11, 26, 0.95));
+      padding: 24px 12px 10px; font-size: 11px; font-weight: 800; color: var(--gold-bright);
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* ALERT TICKER */
+    .ticker {
+      background: linear-gradient(90deg, #7F1D1D, var(--crimson), #7F1D1D);
+      padding: 11px 16px; text-align: center; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.4px; border-top: 1px solid rgba(255,255,255,0.15);
+    }
+
+    /* WARM IVORY CONTRAST BAND (ABOUT & CREED) */
+    .band-ivory { background: var(--ivory); color: var(--text-dark); padding: 64px 0; }
+    .band-dark { background: var(--obsidian); color: var(--text-light); padding: 64px 0; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sec-header { max-width: 740px; margin-bottom: 36px; }
+    .sec-kicker {
+      font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.3px;
+      color: var(--crimson); display: block; margin-bottom: 6px;
+    }
+    .band-dark .sec-kicker { color: var(--gold-bright); }
+    .sec-header h2 { font-size: clamp(24px, 3.5vw, 34px); font-weight: 900; margin-bottom: 10px; }
+    .band-ivory .sec-header h2 { color: var(--navy-deep); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+
+    .ivory-card {
+      background: #fff; border: 1px solid #E2E8F0; border-left: 4px solid var(--navy-deep);
+      border-radius: 10px; padding: 20px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .ivory-card h3 { font-size: 16px; font-weight: 900; color: var(--navy-deep); margin-bottom: 6px; }
+    .ivory-card p { font-size: 13.5px; color: #475569; }
+
+    /* CREED COMMAND VIEWER */
+    .creed-panel {
+      margin-top: 44px; background: var(--parchment); border: 1px solid #CBD5E1;
+      border-radius: 14px; padding: 28px;
+    }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .c-tab {
+      padding: 9px 14px; border-radius: 6px; font-size: 12px; font-weight: 800;
+      border: 1px solid #CBD5E1; background: #fff; color: var(--navy-deep); cursor: pointer;
+    }
+    .c-tab.active { background: var(--navy-deep); color: var(--gold-bright); border-color: var(--navy-deep); }
+    .c-display {
+      background: #fff; padding: 22px; border-radius: 10px; border-left: 4px solid var(--gold);
+      font-size: 15px; color: #1E293B;
+    }
+
+    /* COMMAND MODULES (CEAPS & ANAGA) */
+    .cmd-card {
+      background: var(--navy-deep); border: 1px solid rgba(234, 179, 8, 0.25);
+      border-radius: 12px; padding: 22px; position: relative;
+    }
+    .cmd-card.emerald-accent { border-top: 4px solid var(--emerald); background: linear-gradient(180deg, rgba(5,150,105,0.14), var(--navy-deep)); }
+    .cmd-card.crimson-accent { border-top: 4px solid var(--crimson); background: linear-gradient(180deg, rgba(220,38,38,0.14), var(--navy-deep)); }
+    .cmd-card h3 { font-size: 17px; font-weight: 800; color: #fff; margin: 6px 0 8px; }
+    .cmd-card p { font-size: 13.5px; color: #CBD5E1; }
+
+    /* MEDIA & TEACHINGS HUB WITH VISUAL CARDS */
+    .media-card {
+      background: var(--navy-card); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .media-thumb { height: 170px; width: 100%; object-fit: cover; }
+    .media-body { padding: 22px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .media-body h3 { color: var(--gold-bright); font-size: 17px; font-weight: 800; margin: 6px 0 10px; }
+    .media-body p { font-size: 13.5px; color: #CBD5E1; margin-bottom: 16px; }
+
+    /* TRIAGE & FINANCIALBOARDMENT */
+    .triage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; }
+    .triage-box {
+      border-radius: 14px; padding: 30px; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .triage-box.red { background: linear-gradient(145deg, #7F1D1D, #450A0A); border-color: var(--crimson); }
+    .triage-box.gold { background: linear-gradient(145deg, #0F214D, #050B1A); border-color: var(--gold); }
+
+    footer {
+      background: #030712; border-top: 2px solid var(--gold);
+      padding: 36px 0; font-size: 12.5px; color: #94A3B8;
+    }
+
+    /* MODAL */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--ivory); color: var(--text-dark); max-width: 720px; width: 100%;
+      max-height: 85vh; overflow-y: auto; border-radius: 12px; border-top: 5px solid var(--gold);
+    }
+    .modal-top {
+      position: sticky; top: 0; background: var(--navy-deep); color: #fff;
+      padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 24px; font-size: 15px; }
+    .modal-body p { margin-bottom: 14px; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .nav-menu { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+      .nav-menu.mobile-open { display: flex; }
+      .mobile-toggle { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 5-ITEM FRONT-DOOR COMMAND HEADER -->
+  <header>
+    <div class="container">
+      <div class="nav-wrap">
+        <a href="#top" class="brand">
+          <div class="shield">LMA</div>
+          <div>
+            <span class="brand-name">LEAVE ME ALONE MOVEMENT</span>
+            <span class="brand-tag">Freedom &amp; Justice By Christ Our Advocate</span>
+          </div>
+        </a>
+
+        <button class="mobile-toggle" onclick="toggleMobileMenu()">Menu &#9776;</button>
+
+        <nav id="main-nav" class="nav-menu">
+          <a href="#about-creed" class="nav-link" onclick="closeMenus()">1. About &amp; Creed</a>
+          <button class="nav-link" onclick="toggleDrawer()">2. Ministries &amp; Departments <span id="drawer-caret">&#9662;</span></button>
+          <a href="#teachings-media" class="nav-link" onclick="closeMenus()">3. Teachings &amp; Media</a>
+          <a href="#consultancy" class="nav-link" style="color:#FCA5A5;" onclick="closeMenus()">4. Need Help?</a>
+          <a href="#financialboardment" class="btn-give" onclick="closeMenus()">5. Financialboardment</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- EXPANDABLE MINISTRIES & DEPARTMENTS COMMAND DRAWER -->
+    <div id="ministries-drawer" class="drawer">
+      <div class="container">
+        <div class="drawer-top">
+          <a href="#ceaps" class="quick-pill" onclick="closeMenus()">CEAPS Kingdom School</a>
+          <a href="#anaga" class="quick-pill" onclick="closeMenus()">ANAGA National Movement</a>
+          <a href="#teachings-media" class="quick-pill" onclick="closeMenus()">UCI: Department of Battle</a>
+          <a href="#consultancy" class="quick-pill" style="border-color:var(--crimson); color:#FCA5A5;" onclick="closeMenus()">Urgent Salvation &amp; Save Houses</a>
+        </div>
+        <div id="drawer-pillars" class="drawer-grid"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- COMMAND CENTER HERO WITH REAL PEOPLE -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="status-bar"><span class="pulse-dot"></span> Kingdom Command Center &bull; Active Worldwide</div>
+        <h1>Make Every Home a Church and Every Heart a <span>Temple</span>.</h1>
+        <p>
+          Creating a Godly Community—advancing true freedom and justice through Christ our Advocate by conquering poverty, sickness, systemic oppression, and demonic powers through righteousness, obedience, and the Holy Spirit.
+        </p>
+        <div class="cta-row">
+          <a href="#ceaps" class="btn-primary">Enroll in CEAPS</a>
+          <a href="https://wa.me/2349025655280?text=Hello%20Leave%20Me%20Alone%20Movement%2C%20I%20need%20Consultancy%20or%20Urgent%20Salvation%20assistance." target="_blank" rel="noopener" class="btn-urgent">
+            Consultancy &amp; Save Houses (WhatsApp)
+          </a>
+        </div>
+        <div class="telemetry">
+          <div class="tele-box"><span class="tele-num">34</span><span class="tele-lbl">Creed Articles</span></div>
+          <div class="tele-box"><span class="tele-num">6 Pillars</span><span class="tele-lbl">24 Public Arms</span></div>
+          <div class="tele-box"><span class="tele-num">24/7</span><span class="tele-lbl">WhatsApp Triage</span></div>
+        </div>
+      </div>
+
+      <!-- REAL PEOPLE IN ACTION COLLAGE -->
+      <div class="photo-panel">
+        <div class="photo-card tall">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80" alt="Believers and families united in community fellowship" />
+          <div class="photo-caption">Every Home a Church &bull; Fountain Fellowship</div>
+        </div>
+        <div class="photo-card">
+          <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="Students learning in CEAPS Kingdom education" />
+          <div class="photo-caption">CEAPS Education</div>
+        </div>
+        <div class="photo-card">
+          <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80" alt="Kingdom agriculture and food sovereignty harvest" />
+          <div class="photo-caption">Food Sovereignty</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker">
+      &ldquo;Poverty is oppression. Sickness is oppression. Ignorance is oppression. In the name of Jesus Christ our Advocate: Leave us alone!&rdquo;
+    </div>
+  </section>
+
+  <!-- 1. ABOUT, MANDATE & THE CHRIST DOCTRINE (WARM IVORY BAND) -->
+  <section id="about-creed" class="band-ivory">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">About &amp; Covenant Mandate</span>
+        <h2>Breaking the 6 Yokes of Oppression</h2>
+        <p>
+          &ldquo;Leave Me Alone&rdquo; is a prophetic decree of spiritual sovereignty—serving notice to every agent of darkness, poverty, sickness, and tyranny that Christ&apos;s redeemed heritage is off-limits.
+        </p>
+      </div>
+      <div id="oppression-grid" class="grid-3"></div>
+
+      <div class="creed-panel">
+        <span class="sec-kicker">House of God&apos;s Creed (30 August 2025)</span>
+        <h3 style="font-size:24px; font-weight:900; color:var(--navy-deep); margin-bottom:6px;">The Christ Doctrine &amp; SMMUS Discipline</h3>
+        <p style="font-size:14px; color:#475569;">
+          34 foundational articles lived daily through <strong>SMMUS</strong>: Study, Memorize, Meditate, Use, and Salt (Mark 9:49).
+        </p>
+        <div id="creed-tabs" class="tab-row"></div>
+        <div id="creed-content" class="c-display"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CEAPS & ANAGA COMMAND SECTORS -->
+  <section id="ceaps" class="band-dark">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">Sector 01 &bull; Kingdom Education</span>
+        <h2>CEAPS: Christian Education And Prosperity System</h2>
+        <p>
+          Raising children and households strictly according to the will of God. Graduation requires demonstrating <strong>&ldquo;Living the Life&rdquo;</strong> across 6 core modules.
+        </p>
+      </div>
+      <div id="ceaps-modules" class="grid-3" style="margin-bottom:64px;"></div>
+
+      <div id="anaga" style="padding-top:24px; border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:32px;">
+          <div class="sec-header" style="margin-bottom:0;">
+            <span class="sec-kicker" style="color:#34D399;">Sector 02 &bull; National Reformation</span>
+            <h2>ANAGA Movement: <em>Ah, Nigerians Are Great Again!</em></h2>
+            <p>Rebuilding Nigerians, Reclaiming Nigeria through Mind Renewal, Kingdom Food Sovereignty, Godly Family Order, and Strategic Intercession.</p>
+          </div>
+          <a href="https://wa.me/2349025655280?text=I%20want%20to%20join%20an%20ANAGA%20Movement%20neighborhood%20cell." target="_blank" rel="noopener" class="btn-primary" style="background:var(--emerald); color:#fff;">
+            Join an ANAGA Cell
+          </a>
+        </div>
+        <div id="anaga-pillars" class="grid-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TEACHINGS & MEDIA HUB (UCI DEPT OF BATTLE + CINEMA/FELLOWSHIP) -->
+  <section id="teachings-media" class="band-ivory">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-kicker">UCI: Department of Battle &amp; Media Hub</span>
+        <h2>Prophetic Teachings, Broadcasts &amp; Fellowship</h2>
+        <p>
+          We never fight physically in the flesh—whether we respond with quiet grace in extortion or bold prophetic decrees against terror, we let the Holy Spirit choose the weapon while God fights the battle.
+        </p>
+      </div>
+      <div id="media-grid" class="grid-3"></div>
+    </div>
+  </section>
+
+  <!-- 4 & 5. NEED HELP? (CONSULTANCY) & FINANCIALBOARDMENT -->
+  <section id="consultancy" class="band-dark">
+    <div class="container triage-grid">
+      <div class="triage-box red">
+        <span class="eyebrow" style="background:rgba(0,0,0,0.3); border-color:#FCA5A5; color:#FECACA;">Front-Door Triage</span>
+        <h3 style="font-size:24px; font-weight:900; margin-bottom:10px;">Need Help Now? Consultancy &amp; Save Houses</h3>
+        <p style="color:#FEE2E2; font-size:14.5px; margin-bottom:22px;">
+          Ready to give your life to Christ immediately, or facing marital crisis, spiritual attack, or abuse? Our Consultancy team connects you confidentially to the right Kingdom unit—including our 8 specialized internal watch &amp; recovery arms.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a href="https://wa.me/2349025655280?text=URGENT%3A%20I%20want%20to%20give%20my%20life%20to%20Christ%20/%20connect%20with%20a%20Save%20House." target="_blank" rel="noopener" class="btn-primary" style="background:#fff; color:var(--crimson);">
+            Urgent Salvation (WhatsApp)
+          </a>
+          <a href="https://wa.me/2349025655280?text=Hello%20Consultancy%20Services%2C%20I%20need%20guidance%20and%20routing." target="_blank" rel="noopener" class="btn-primary" style="background:var(--obsidian); color:#fff; border:1px solid rgba(255,255,255,0.25);">
+            Consultancy: 09025655280
+          </a>
+        </div>
+      </div>
+
+      <div id="financialboardment" class="triage-box gold">
+        <span class="eyebrow">Kingdom Stewardship</span>
+        <h3 style="font-size:24px; font-weight:900; margin-bottom:10px;">Financialboardment Treasury</h3>
+        <p style="color:#CBD5E1; font-size:14.5px; margin-bottom:22px;">
+          A God-given treasury platform where believers led by the Holy Spirit give cheerfully to fund CEAPS education, Kingdom farming, Care Centers, and global gospel broadcasts.
+        </p>
+        <a href="https://wa.me/2349025655280?text=Hello%2C%20I%20am%20led%20by%20the%20Holy%20Spirit%20to%20partner%20via%20Financialboardment." target="_blank" rel="noopener" class="btn-primary">
+          Partner via Financialboardment
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:center;">
+      <div>
+        <div style="color:#fff; font-weight:900; font-size:16px;">LEAVE ME ALONE MOVEMENT</div>
+        <div style="color:var(--gold-bright); font-weight:700; font-size:12px;">Freedom &amp; Justice By Christ Our Advocate</div>
+        <div style="margin-top:6px;">WhatsApp Command Triage: <a href="https://wa.me/2349025655280" style="color:#fff; text-decoration:underline;">09025655280 (+234 902 565 5280)</a></div>
+      </div>
+      <div>&copy; 2025&ndash;2026 Leave Me Alone Movement &amp; United Church International (UCI).</div>
+    </div>
+  </footer>
+
+  <!-- TEACHING READER MODAL -->
+  <div id="teaching-modal" class="modal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 id="modal-title" style="font-size:16px; font-weight:900;"></h3>
+        <button onclick="closeModal()" style="background:none; border:none; color:var(--gold); font-size:26px; font-weight:900; cursor:pointer;">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const pillarsData = [
+      { name: "Pillar 1: Spiritual Warfare & National Reformation", items: ["UCI: Department of Battle (DOB)", "ANAGA Movement (Ah, Nigerians Are Great Again!)", "Urgent Salvation Gateway"] },
+      { name: "Pillar 2: Justice & Biblical Mediation", items: ["Justice Messengers Department", "Before The Divorce COURT"] },
+      { name: "Pillar 3: Family, Women & Child Protection", items: ["Girl Child Training Department", "KenRock Sisters Library", "Endow Widows Department", "Children Abuse Prevention Department"] },
+      { name: "Pillar 4: CEAPS & Kingdom Education", items: ["Christian Education System (CEAPS)", "Learning Auditorium Department", "Christian Tutorials", "Children Library & Children Nested Book", "The Wise Debaters", "Christian Conference"] },
+      { name: "Pillar 5: Kingdom Economy & Food Sovereignty", items: ["Agriculture Department", "Christian Economy", "The Thrift System", "Care Centers", "Financialboardment"] },
+      { name: "Pillar 6: Media, Fellowship & Front-Door Triage", items: ["Cinema, Film and Media", "Fountain Fellowship & Tele-Fold", "Mingle Tingle App & Consultancy Services"] }
+    ];
+
+    const oppData = [
+      { title: "1. Financial Oppression", desc: "Breaking poverty, lack, and predatory economic systems through Kingdom stewardship, Christian economy, and obedience." },
+      { title: "2. Physical & Health Oppression", desc: "Standing in Christ's covenant healing and protection against sickness, infirmity, and bodily harm." },
+      { title: "3. Ignorance & Deception", desc: "Replacing spiritual blindness and worldly falsehoods with sound doctrine, wisdom, and SMMUS discipline." },
+      { title: "4. Spiritual & Demonic Bondage", desc: "Dismantling demonic strongholds and territorial powers through Christ our Advocate and the Holy Spirit." },
+      { title: "5. Governmental & Civic Tyranny", desc: "Praying, standing for righteousness, and reforming society under ANAGA so justice and freedom prevail." },
+      { title: "6. Ideological & Cultural Drift", desc: "Guarding every home and heart against anti-Christ philosophies that erode faith, family, and truth." }
+    ];
+
+    const creedPillars = [
+      { label: "Pillar I: Godhead & Christ", articles: "Articles 1–8 (30 Aug 2025): One true God—Father, Son, and Holy Spirit. Jesus Christ is our Advocate, Savior, Lord, and victor over sin, death, and Satan." },
+      { label: "Pillar II: Scripture & Holy Spirit", articles: "Articles 9–15: The inspired Word of God is our final authority. The indwelling Holy Spirit leads us daily into truth, holiness, power, and spiritual gifts." },
+      { label: "Pillar III: Home, Church & Justice", articles: "Articles 16–22: Every home is a church and every heart a temple. Believers walk in righteousness, love, truth, and biblical justice under Christ." },
+      { label: "Pillar IV: Prosperity & Stewardship", articles: "Articles 23–28: Kingdom prosperity serves God's purpose and people's needs. Believers steward resources faithfully without bowing to Mammon." },
+      { label: "Pillar V: Warfare & SMMUS", articles: "Articles 29–34 + SMMUS: Study, Memorize, Meditate, Use, and Salt (Mark 9:49). Walk fearless in the Spirit, overcoming evil with grace, faith, and truth." }
+    ];
+
+    const ceapsModules = [
+      { mod: "Module 1", name: "Foundations of Christ & The Creed", focus: "Knowing God, salvation, the 34 Articles, and building a Christ-centered home." },
+      { mod: "Module 2", name: "SMMUS & Word Mastery", focus: "Daily Study, Memorization, Meditation, practical Use, and living as Salt (Mark 9:49)." },
+      { mod: "Module 3", name: "Character, Purity & Family Order", focus: "Godly conduct, honoring parents, protecting innocence, and healthy relationships." },
+      { mod: "Module 4", name: "Kingdom Justice & Civic Courage", focus: "Standing for truth, rejecting corruption, and serving communities with integrity." },
+      { mod: "Module 5", name: "Kingdom Economics & Work Ethic", focus: "Diligence, stewardship, enterprise, and food sovereignty under God's blessing." },
+      { mod: "Module 6", name: "Living the Life (Capstone)", focus: "Demonstrated Christlike obedience, spiritual maturity, and active Kingdom witness." }
+    ];
+
+    const anagaPillars = [
+      { title: "Mind Renewal (CEAPS)", text: "Reshaping values from the inside out so citizens build with honesty, vision, and fear of God." },
+      { title: "Kingdom Economy & Food Sovereignty", text: "Promoting practical farming, honest enterprise, and self-reliance that lifts households." },
+      { title: "Godly Family Order", text: "Strengthening homes, protecting children, and restoring moral backbone across neighborhoods." },
+      { title: "Strategic Spiritual Intercession", text: "Standing in prayer for national righteousness, peace, and deliverance from oppression." }
+    ];
+
+    const mediaItems = [
+      {
+        tag: "UCI: Dept. of Battle Teaching",
+        img: "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=700&q=80",
+        title: "Fear Only God: Grace Over Retaliation (19 Dec 2026)",
+        desc: "Why fear of physical harm blocks divine intervention, and how responding to unjust extortion with Christlike grace invites God to fight and restore you (Matt. 10:28; Matt. 5:38–42; 1 Peter 5:10).",
+        btnText: "Read Full Teaching",
+        action: "openTeaching(0)"
+      },
+      {
+        tag: "UCI: Dept. of Battle Teaching",
+        img: "https://images.unsplash.com/photo-1519834785169-98be25ec3f84?auto=format&fit=crop&w=700&q=80",
+        title: "Faith That Defies Terror: Different Dangers, Different Faith (21 Dec 2025)",
+        desc: "Pre-battle readiness with Psalm 64 & 27, wearing spiritual armor (Eph. 6:10–17), the 'If I Die' mindset, and speaking Spirit-led decrees in extreme danger.",
+        btnText: "Read Full Teaching",
+        action: "openTeaching(1)"
+      },
+      {
+        tag: "Media & Fellowship Hub",
+        img: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=700&q=80",
+        title: "Cinema, Film & Media • Fountain Fellowship • Tele-Fold",
+        desc: "Spreading the Christ Doctrine globally through broadcast media, connecting homes in Fountain Fellowship, uniting believers online via Tele-Fold, and the Mingle Tingle App.",
+        btnText: "Connect via WhatsApp",
+        href: "https://wa.me/2349025655280?text=Hello%2C%20I%20want%20to%20connect%20with%20Fountain%20Fellowship%2C%20Tele-Fold%2C%20or%20Media%20broadcasts."
+      }
+    ];
+
+    const teachingsFull = [
+      {
+        title: "Fear Only God: Why Grace—Not Fear or Confrontation—Invites Divine Protection (19 Dec 2026)",
+        html: "<p><strong>Date:</strong> December 19, 2026</p><p>Fear of physical injury or death keeps many believers in bondage and blocks God's intervention by exalting human threats above the Lord who holds our lives (Matthew 10:28).</p><p>When faced with unjust extortion or violent intimidation, fleshly anger and paralyzing fear are both traps. Christ teaches us in Matthew 5:38–42 to respond with <strong>grace</strong>—not weakness, but obedience that refuses needless harm and lets God fight and restore us (Exodus 14:14; Romans 12:19).</p><p>God is our Buckler and Shield (Psalm 91:4) and often guides us away from danger ahead of time (Matthew 2:13), while using trials to mature and establish us (1 Peter 5:10). Fear only God, walk in grace, and trust Him to preserve you.</p>"
+      },
+      {
+        title: "Faith That Defies Terror: Different Dangers, Different Faith (21 Dec 2025)",
+        html: "<p><strong>Date:</strong> December 21, 2025</p><p><strong>Core Principle:</strong> Confrontational Faith—Take It by Force. Quiet Faith—Take It by Wisdom (2 Timothy 1:7).</p><p>Under the headship of the Holy Spirit and our assigned angelic host, calm faith allows the Spirit to give timely commands—the Sword of the Spirit—spoken in Jesus' name (Isaiah 49:25; 2 Corinthians 10:3–4; Ephesians 6:10–17). Lay up prayers ahead of time (Psalm 64:1–10; Psalm 27:1–6).</p><p>The 'If I Die' revelation (from the Uromi Angle 90 dream) is neither a death wish nor a death phobia—it is surrendering life fully to Christ (Esther 4:15–16; Revelation 12:11; Philippians 1:21), trusting His covenant across danger, serpents, and pestilence (Psalm 91; John 10:27–29), and speaking only what the Holy Spirit moves you to say in the hour of need (2 Samuel 23:2; 2 Peter 1:21).</p>"
+      }
+    ];
+
+    // Populate Expandable Ministries Drawer
+    document.getElementById("drawer-pillars").innerHTML = pillarsData.map((p, idx) => `
+      <div class="acc-item" id="acc-${idx}">
+        <button class="acc-btn" onclick="toggleAcc(${idx})">
+          <span>${p.name}</span>
+          <span class="arrow">+</span>
+        </button>
+        <div class="acc-body">
+          <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+        </div>
+      </div>
+    `).join("");
+
+    function toggleDrawer() {
+      const d = document.getElementById("ministries-drawer");
+      d.classList.toggle("open");
+      document.getElementById("drawer-caret").innerHTML = d.classList.contains("open") ? "&#9652;" : "&#9662;";
+    }
+    function toggleMobileMenu() {
+      document.getElementById("main-nav").classList.toggle("mobile-open");
+    }
+    function closeMenus() {
+      document.getElementById("ministries-drawer").classList.remove("open");
+      document.getElementById("main-nav").classList.remove("mobile-open");
+      document.getElementById("drawer-caret").innerHTML = "&#9662;";
+    }
+    function toggleAcc(idx) {
+      document.getElementById("acc-" + idx).classList.toggle("expanded");
+    }
+
+    // Populate Oppression Grid
+    document.getElementById("oppression-grid").innerHTML = oppData.map(o =>
+      `<div class="ivory-card"><h3>${o.title}</h3><p>${o.desc}</p></div>`
+    ).join("");
+
+    // Populate Creed Tabs
+    const tabsEl = document.getElementById("creed-tabs");
+    const contentEl = document.getElementById("creed-content");
+    function selectCreedTab(idx) {
+      Array.from(tabsEl.children).forEach((b, i) => b.className = i === idx ? "c-tab active" : "c-tab");
+      contentEl.innerHTML = `<h4 style="color:var(--navy-deep); font-weight:900; margin-bottom:6px;">${creedPillars[idx].label}</h4><p>${creedPillars[idx].articles}</p>`;
+    }
+    tabsEl.innerHTML = creedPillars.map((p, i) => `<button class="c-tab" onclick="selectCreedTab(${i})">${p.label}</button>`).join("");
+    selectCreedTab(0);
+
+    // Populate CEAPS & ANAGA
+    document.getElementById("ceaps-modules").innerHTML = ceapsModules.map(m =>
+      `<div class="cmd-card"><span class="sec-kicker">${m.mod}</span><h3>${m.name}</h3><p>${m.focus}</p></div>`
+    ).join("");
+
+    document.getElementById("anaga-pillars").innerHTML = anagaPillars.map(a =>
+      `<div class="cmd-card emerald-accent"><h3>${a.title}</h3><p>${a.text}</p></div>`
+    ).join("");
+
+    // Populate Teachings & Media Hub
+    document.getElementById("media-grid").innerHTML = mediaItems.map(m => `
+      <div class="media-card">
+        <img class="media-thumb" src="${m.img}" alt="${m.title}" />
+        <div class="media-body">
+          <div>
+            <span class="sec-kicker">${m.tag}</span>
+            <h3>${m.title}</h3>
+            <p>${m.desc}</p>
+          </div>
+          ${m.href
+            ? `<a href="${m.href}" target="_blank" rel="noopener" class="btn-primary" style="align-self:flex-start;">${m.btnText}</a>`
+            : `<button class="btn-primary" style="align-self:flex-start; border:none; cursor:pointer;" onclick="${m.action}">${m.btnText}</button>`
+          }
+        </div>
+      </div>
+    `).join("");
+
+    function openTeaching(idx) {
+      document.getElementById("modal-title").innerText = teachingsFull[idx].title;
+      document.getElementById("modal-body").innerHTML = teachingsFull[idx].html;
+      document.getElementById("teaching-modal").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("teaching-modal").classList.remove("open");
+    }
+  </script>
+</body>
+</html>
