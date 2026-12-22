@@ -582,6 +582,7 @@
         if (me) {
           document.getElementById('my-profile-name').textContent = me.full_name || user.email;
           if (me.avatar_url) document.getElementById('my-avatar-preview').src = me.avatar_url;
+          if (me.full_name) document.getElementById('prof-full-name').value = me.full_name;
           if (me.city) document.getElementById('prof-city').value = me.city;
           if (me.whatsapp_phone) document.getElementById('prof-whatsapp').value = me.whatsapp_phone;
           if (me.fellowship_ref) document.getElementById('prof-fellowship').value = me.fellowship_ref;
@@ -613,6 +614,7 @@
               }
 
               const { error: updErr } = await sb.from('profiles').update({
+                full_name: document.getElementById('prof-full-name').value.trim() || (me ? me.full_name : 'Kingdom Believer'),
                 city: document.getElementById('prof-city').value.trim(),
                 whatsapp_phone: document.getElementById('prof-whatsapp').value.trim(),
                 fellowship_ref: document.getElementById('prof-fellowship').value.trim(),
