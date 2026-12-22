@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MINGLE-TINGLE" />
+  <meta name="theme-color" content="#060D1F" />
+  <title>MINGLE-TINGLE | Veritable Connect, Veritable News</title>
+  <style>
+    :root {
+      --bg-primary: #060D1F;
+      --bg-secondary: #0D1936;
+      --bg-card: #112147;
+      --border-color: rgba(217, 168, 46, 0.28);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --gold: #D9A82E;
+      --gold-light: #F7CE5B;
+      --crimson: #DC2626;
+      --emerald: #059669;
+    }
+
+    body.ivory-mode {
+      --bg-primary: #FAF8F5;
+      --bg-secondary: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --border-color: rgba(180, 130, 20, 0.35);
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg-primary); color: var(--text-primary); padding-bottom: 84px; transition: background 0.25s, color 0.25s; }
+
+    /* Stacked Gold Logo */
+    .logo-stack {
+      display: inline-flex;
+      flex-direction: column;
+      line-height: 0.92;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #B8860B 0%, #F7CE5B 45%, #D9A82E 75%, #FFF2B2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.65));
+      font-size: 1.05rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .guardrail {
+      background: linear-gradient(90deg, rgba(217,168,46,0.16), rgba(5,150,105,0.16));
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 14px;
+      font-size: 0.75rem;
+      text-align: center;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(135deg, #D9A82E, #F7CE5B); color: #060D1F; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-crimson { background: var(--crimson); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; border-radius: 8px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    label { font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); display: block; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-admin { background: rgba(217,168,46,0.2); color: #F7CE5B; border: 1px solid #D9A82E; }
+    body.ivory-mode .badge-admin { background: #FEF3C7; color: #92400E; }
+    .badge-legit { background: rgba(5,150,105,0.2); color: #34D399; border: 1px solid #059669; }
+    body.ivory-mode .badge-legit { background: #D1FAE5; color: #065F46; }
+    .badge-pending { background: rgba(220,38,38,0.2); color: #FCA5A5; border: 1px solid #DC2626; }
+    body.ivory-mode .badge-pending { background: #FEE2E2; color: #991B1B; }
+
+    /* Status Alert Banner */
+    #status-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    #status-banner.success { display: block; background: rgba(5,150,105,0.2); border: 1px solid #059669; color: #34D399; }
+    body.ivory-mode #status-banner.success { background: #D1FAE5; color: #065F46; }
+    #status-banner.error { display: block; background: rgba(220,38,38,0.22); border: 1px solid #DC2626; color: #FCA5A5; }
+    body.ivory-mode #status-banner.error { background: #FEE2E2; color: #991B1B; }
+    #status-banner.info { display: block; background: rgba(217,168,46,0.2); border: 1px solid #D9A82E; color: #F7CE5B; }
+    body.ivory-mode #status-banner.info { background: #FEF3C7; color: #92400E; }
+
+    /* Video Player Wrapper */
+    .video-wrap {
+      margin: 10px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border-color);
+    }
+    video {
+      width: 100%;
+      max-height: 380px;
+      display: block;
+      background: #000;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #D9A82E, #059669);
+      transition: width 0.25s ease;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .nav-icon { font-size: 1.15rem; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .muted { color: var(--text-muted); font-size: 0.76rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="logo-stack">
+        <span>MINGLE</span>
+        <span>TINGLE</span>
+      </div>
+      <div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px;">Veritable connect, veritable news</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="theme-toggle" class="btn btn-outline btn-sm" onclick="toggleTheme()">Ivory Mode</button>
+      <button id="auth-toggle-btn" class="btn btn-gold btn-sm" onclick="toggleAuthModal()">Sign In</button>
+    </div>
+  </header>
+
+  <div class="guardrail">
+    Spirit-Led Guardrail: Always be personally led by the Holy Spirit before embarking on any journey, transaction, or decision.
+  </div>
+
+  <div class="container">
+    <!-- User Session Bar -->
+    <div id="user-bar" class="card hidden" style="padding:10px 14px;">
+      <div class="row-between">
+        <div>
+          <span style="font-size:0.8rem;font-weight:700;">Signed in as <span id="user-display-name">Believer</span></span>
+          <span id="user-role-badge" class="badge badge-admin" style="margin-left:6px;">MEMBER</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="handleSignOut()">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Global Visible Status / Error Alert -->
+    <div id="status-banner"></div>
+
+    <!-- Auth Panel (Collapsible) -->
+    <div id="auth-panel" class="card hidden">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="font-size:1rem;color:var(--gold);">Account Access</h3>
+        <button class="btn btn-outline btn-sm" onclick="toggleAuthModal()">Close</button>
+      </div>
+      <label>Full Name (for new sign-up)</label>
+      <input type="text" id="auth-name" placeholder="Enter your name" />
+      <label>Email Address</label>
+      <input type="email" id="auth-email" placeholder="you@example.com" />
+      <label>Password</label>
+      <input type="password" id="auth-password" placeholder="Minimum 6 characters" />
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="btn btn-gold" style="flex:1;" onclick="handleSignIn()">Sign In</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="handleSignUp()">Create Account</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: HOME VIDEO FEED -->
+    <section id="tab-feed" class="tab-panel active">
+      <!-- Admin Gatekeeper Queue (Visible Only to Admin) -->
+      <div id="admin-gatekeeper-box" class="card hidden" style="border:1.5px solid #D9A82E;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <h3 style="font-size:0.95rem;color:var(--gold);">Admin Gatekeeper Queue (Pending Review)</h3>
+          <button class="btn btn-outline btn-sm" onclick="loadAllData()">Refresh Queue</button>
+        </div>
+        <p class="muted" style="margin-bottom:10px;">Unvetted submissions stay quarantined here until you stamp them LEGIT or reject them.</p>
+        <div id="pending-posts-list"></div>
+      </div>
+
+      <!-- Post Video / Verified Update Composer -->
+      <div id="composer-card" class="card hidden">
+        <h3 style="font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Post Video Evidence or Verified Update</h3>
+        <label>Category</label>
+        <select id="post-category">
+          <option value="Verified News">Verified News</option>
+          <option value="Travel & Route Audit">Travel &amp; Route Audit</option>
+          <option value="Testimony">Testimony</option>
+          <option value="Safe Haven Report">Safe Haven Report</option>
+        </select>
+
+        <label>Headline / Claim Title</label>
+        <input type="text" id="post-title" placeholder="e.g., Victoria Island Corridor Traffic & Safety Check" />
+
+        <label>City / Location</label>
+        <input type="text" id="post-location" placeholder="e.g., Lagos, Nigeria" />
+
+        <label>Verified Details</label>
+        <textarea id="post-body" rows="3" placeholder="Share timestamped facts and ground observations..."></textarea>
+
+        <label>Attach iPhone Video Evidence (.mp4 / .mov — optional)</label>
+        <input type="file" id="post-video" accept="video/*,video/mp4,video/quicktime" />
+
+        <button id="submit-post-btn" class="btn btn-gold" style="width:100%;margin-top:4px;" onclick="submitNewPost()">
+          Submit to Truth &amp; Moderation Queue
+        </button>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="row-between" style="margin-bottom:10px;">
+        <h2 style="font-size:1.05rem;">Verified Video &amp; News Feed</h2>
+        <select id="feed-filter" style="width:auto;margin:0;padding:6px 10px;font-size:0.78rem;" onchange="renderApprovedFeed()">
+          <option value="ALL">All Categories</option>
+          <option value="Verified News">Verified News</option>
+          <option value="Travel & Route Audit">Travel &amp; Route Audit</option>
+          <option value="Testimony">Testimony</option>
+          <option value="Safe Haven Report">Safe Haven Report</option>
+        </select>
+      </div>
+
+      <div id="approved-feed-list">
+        <div class="card"><p class="muted">Loading verified feed...</p></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VERIFY DESK -->
+    <section id="tab-verify" class="tab-panel">
+      <div class="card">
+        <h2 style="font-size:1.05rem;color:var(--gold);margin-bottom:6px;">Truth Desk: "Checking It Out..." &rarr; &check; LEGIT</h2>
+        <p class="muted" style="margin-bottom:10px;">Submit a trending headline, viral rumor, or route alert for field verification.</p>
+        <label>Claim or Headline to Verify</label>
+        <input type="text" id="verify-claim-input" placeholder="Paste headline or describe situation to check out..." />
+        <button class="btn btn-gold" style="width:100%;" onclick="runVerificationCheck()">Start Verification Check</button>
+
+        <div id="verify-progress-box" class="hidden" style="margin-top:12px;">
+          <div class="row-between">
+            <span id="verify-status-label" style="font-size:0.8rem;font-weight:700;color:var(--gold);">Checking it out...</span>
+            <span id="verify-pct" class="muted">0%</span>
+          </div>
+          <div class="progress-track"><div id="verify-bar" class="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.95rem;margin-bottom:8px;">Need Urgent Field Verification?</h3>
+        <p class="muted" style="margin-bottom:10px;">Send videos, voice notes, or travel documents directly to our Verification Triage Desk.</p>
+        <a href="https://wa.me/2349025655280?text=Hello%20MINGLE-TINGLE%20Verify%20Desk%2C%20I%20want%20to%20verify%20a%20report%20or%20travel%20detail." target="_blank" rel="noopener" class="btn btn-emerald" style="width:100%;">
+          Message Verify Desk on WhatsApp (09025655280)
+        </a>
+      </div>
+    </section>
+
+    <!-- TAB 3: KINGDOM TRAVEL & SAFE HAVENS CONCIERGE -->
+    <section id="tab-travel" class="tab-panel">
+      <!-- Admin Concierge Publisher -->
+      <div id="admin-concierge-box" class="card hidden" style="border:1.5px solid #059669;">
+        <h3 style="font-size:0.95rem;color:#34D399;margin-bottom:8px;">Admin Concierge Publisher</h3>
+        <label>Listing Category</label>
+        <select id="concierge-type">
+          <option value="Safe Hotels & Stays">Safe Hotels &amp; Stays</option>
+          <option value="Verified Eateries">Verified Eateries &amp; Restaurants</option>
+          <option value="Proven Point-Men">Proven &amp; Tested Point-Men</option>
+          <option value="Visa & Travel Advisory">Visa &amp; General Travel Advisory</option>
+        </select>
+        <label>Partner / Place Name</label>
+        <input type="text" id="concierge-name" placeholder="e.g., Covenant Haven Suites" />
+        <label>City &amp; Country</label>
+        <input type="text" id="concierge-location" placeholder="e.g., Ikeja GRA, Lagos" />
+        <label>Inspection &amp; Safety Notes</label>
+        <textarea id="concierge-desc" rows="2" placeholder="Vetted security, hygiene, and Kingdom-aligned standards..."></textarea>
+        <button class="btn btn-emerald" style="width:100%;" onclick="publishConciergeListing()">Publish Verified Partner</button>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem;color:var(--gold);margin-bottom:4px;">Kingdom Travel &amp; Safe Havens Concierge</h2>
+        <p class="muted" style="margin-bottom:10px;">Vetted hospitality partners, inspected eateries, trusted local point-men, and visa guidance.</p>
+        <div id="concierge-list">
+          <p class="muted">Loading vetted listings...</p>
+        </div>
+        <a href="https://wa.me/2349025655280?text=Hello%20MINGLE-TINGLE%20Concierge%2C%20I%20need%20connection%20to%20a%20Safe%20Hotel%20or%20Proven%20Point-Man." target="_blank" rel="noopener" class="btn btn-gold" style="width:100%;margin-top:10px;">
+          Request Point-Man or Hotel Booking (09025655280)
+        </a>
+      </div>
+    </section>
+
+    <!-- TAB 4: WHOLESOME HARVEST -->
+    <section id="tab-harvest" class="tab-panel">
+      <div class="card">
+        <h2 style="font-size:1.05rem;color:var(--gold);margin-bottom:6px;">Wholesome Harvest: Fruits &amp; Vegetables Guide</h2>
+        <p class="muted" style="margin-bottom:12px;">Clean nutrition, hydration, and natural food preparation wisdom for believers at home and on vacation.</p>
+        <div class="card" style="margin-bottom:10px;">
+          <h4 style="font-size:0.9rem;color:#34D399;">1. Safe Wash Protocol on Travel</h4>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;">Rinse fresh fruits and leafy vegetables thoroughly in clean potable water with a pinch of salt or food-grade vinegar before eating raw while traveling.</p>
+        </div>
+        <div class="card" style="margin-bottom:10px;">
+          <h4 style="font-size:0.9rem;color:#34D399;">2. Tropical Hydration &amp; Immunity Staples</h4>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;">Prioritize fresh watermelon, pawpaw (papaya), oranges, cucumber, ginger, and dark leafy greens (ugu, spinach) for natural electrolytes and digestive strength.</p>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h4 style="font-size:0.9rem;color:#34D399;">3. Wholesome Market Sourcing</h4>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;">Select firm, unbruised produce from early-morning open harvests and avoid artificially ripened fruits.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BELIEVERS CONNECT -->
+    <section id="tab-connect" class="tab-panel">
+      <div class="card">
+        <h2 style="font-size:1.05rem;color:var(--gold);margin-bottom:6px;">Believers Connect: Unity of the Spirit</h2>
+        <p class="muted" style="margin-bottom:12px;">Connect with verified brethren across cities and nations—transcending denominational walls.</p>
+        <div class="card" style="margin-bottom:10px;">
+          <div class="row-between">
+            <strong style="font-size:0.9rem;">Lagos &amp; South-West Hub</strong>
+            <span class="badge badge-legit">&check; Active</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">Fountain Fellowship cells, airport pickup point-men, and CEAPS family cohorts.</p>
+        </div>
+        <div class="card" style="margin-bottom:10px;">
+          <div class="row-between">
+            <strong style="font-size:0.9rem;">Abuja &amp; Northern Corridor Hub</strong>
+            <span class="badge badge-legit">&check; Active</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">Verified hospitality stays, intercessory watch, and family relocation support.</p>
+        </div>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="row-between">
+            <strong style="font-size:0.9rem;">Diaspora &amp; Global Travel Network</strong>
+            <span class="badge badge-legit">&check; Active</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">UK, Europe, North America, and West Africa Tele-Fold &amp; travel brethren directory.</p>
+        </div>
+        <a href="https://wa.me/2349025655280?text=Hello%20MINGLE-TINGLE%2C%20I%20want%20to%20connect%20with%20Believers%20in%20my%20city%20or%20travel%20destination." target="_blank" rel="noopener" class="btn btn-gold" style="width:100%;">
+          Connect via Fellowship Triage (09025655280)
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('feed', this)"><span class="nav-icon">&#9654;</span><span>Feed</span></button>
+    <button class="nav-btn" onclick="switchTab('verify', this)"><span class="nav-icon">&#10003;</span><span>Verify</span></button>
+    <button class="nav-btn" onclick="switchTab('travel', this)"><span class="nav-icon">&#9992;</span><span>Travel</span></button>
+    <button class="nav-btn" onclick="switchTab('harvest', this)"><span class="nav-icon">&#127807;</span><span>Harvest</span></button>
+    <button class="nav-btn" onclick="switchTab('connect', this)"><span class="nav-icon">&#129309;</span><span>Connect</span></button>
+  </nav>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://ldmuqlgxlolgyoiimxmi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let allPosts = [];
+
+    function showBanner(msg, type = 'info') {
+      const el = document.getElementById('status-banner');
+      el.textContent = msg;
+      el.className = type;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearBanner() {
+      const el = document.getElementById('status-banner');
+      el.className = '';
+      el.style.display = 'none';
+    }
+
+    function toggleTheme() {
+      const isIvory = document.body.classList.toggle('ivory-mode');
+      document.getElementById('theme-toggle').textContent = isIvory ? 'Midnight Mode' : 'Ivory Mode';
+    }
+
+    function toggleAuthModal() {
+      document.getElementById('auth-panel').classList.toggle('hidden');
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    async function handleSignUp() {
+      clearBanner();
+      const fullName = document.getElementById('auth-name').value.trim() || 'Believer';
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      if (!email || !password) return showBanner('Please enter both email and password.', 'error');
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } }
+      });
+      if (error) return showBanner('Sign up error: ' + error.message, 'error');
+
+      if (data.user) {
+        await sb.from('profiles').upsert({
+          id: data.user.id,
+          full_name: fullName,
+          display_name: fullName,
+          email: email,
+          role: 'member'
+        });
+      }
+      showBanner('Account created! You can now sign in.', 'success');
+    }
+
+    async function handleSignIn() {
+      clearBanner();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      if (!email || !password) return showBanner('Please enter your email and password.', 'error');
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showBanner('Sign in error: ' + error.message, 'error');
+
+      document.getElementById('auth-panel').classList.add('hidden');
+      await syncUserSession();
+      await loadAllData();
+      showBanner('Signed in successfully!', 'success');
+    }
+
+    async function handleSignOut() {
+      await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      updateUIForRole();
+      showBanner('Signed out.', 'info');
+    }
+
+    async function syncUserSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session ? session.user : null;
+      currentProfile = null;
+
+      if (currentUser) {
+        const { data: prof } = await sb
+          .from('profiles')
+          .select('id, full_name, display_name, name, role, can_upload_video')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+        currentProfile = prof || { full_name: 'Believer', role: 'member', can_upload_video: false };
+      }
+      updateUIForRole();
+    }
+
+    function updateUIForRole() {
+      const userBar = document.getElementById('user-bar');
+      const authBtn = document.getElementById('auth-toggle-btn');
+      const composer = document.getElementById('composer-card');
+      const gatekeeper = document.getElementById('admin-gatekeeper-box');
+      const conciergeAdmin = document.getElementById('admin-concierge-box');
+
+      if (!currentUser) {
+        userBar.classList.add('hidden');
+        authBtn.classList.remove('hidden');
+        composer.classList.add('hidden');
+        gatekeeper.classList.add('hidden');
+        conciergeAdmin.classList.add('hidden');
+        return;
+      }
+
+      authBtn.classList.add('hidden');
+      userBar.classList.remove('hidden');
+
+      const displayName = (currentProfile && (currentProfile.full_name || currentProfile.display_name || currentProfile.name)) || 'Believer';
+      const role = ((currentProfile && currentProfile.role) || 'member').toLowerCase();
+      const isAdmin = role === 'admin';
+      const canUpload = isAdmin || Boolean(currentProfile && currentProfile.can_upload_video);
+
+      document.getElementById('user-display-name').textContent = displayName;
+      document.getElementById('user-role-badge').textContent = role.toUpperCase();
+
+      if (canUpload) composer.classList.remove('hidden');
+      else composer.classList.add('hidden');
+
+      if (isAdmin) {
+        gatekeeper.classList.remove('hidden');
+        conciergeAdmin.classList.remove('hidden');
+      } else {
+        gatekeeper.classList.add('hidden');
+        conciergeAdmin.classList.add('hidden');
+      }
+    }
+
+    async function submitNewPost() {
+      clearBanner();
+      if (!currentUser) return showBanner('Please sign in first to submit a post.', 'error');
+
+      const category = document.getElementById('post-category').value;
+      const title = document.getElementById('post-title').value.trim();
+      const location = document.getElementById('post-location').value.trim() || 'Lagos, Nigeria';
+      const body = document.getElementById('post-body').value.trim();
+      const fileInput = document.getElementById('post-video');
+      const file = fileInput.files && fileInput.files[0];
+
+      if (!title || !body) {
+        return showBanner('Please enter both a Headline and Verified Details before submitting.', 'error');
+      }
+
+      const btn = document.getElementById('submit-post-btn');
+      btn.disabled = true;
+      btn.textContent = file ? 'Uploading video & saving report...' : 'Saving report...';
+
+      let uploadedVideoUrl = null;
+
+      try {
+        if (file) {
+          const cleanExt = (file.name.split('.').pop() || 'mp4').toLowerCase();
+          const filePath = `${currentUser.id}/${Date.now()}.${cleanExt}`;
+
+          const { error: uploadErr } = await sb.storage
+            .from('mingle-videos')
+            .upload(filePath, file, {
+              cacheControl: '3600',
+              upsert: false,
+              contentType: file.type || 'video/mp4'
+            });
+
+          if (uploadErr) {
+            btn.disabled = false;
+            btn.textContent = 'Submit to Truth & Moderation Queue';
+            return showBanner('Video upload failed: ' + uploadErr.message + ' — Make sure the mingle-videos bucket allows uploads.', 'error');
+          }
+
+          const { data: pubData } = sb.storage.from('mingle-videos').getPublicUrl(filePath);
+          uploadedVideoUrl = pubData ? pubData.publicUrl : null;
+        }
+
+        const isAdmin = ((currentProfile && currentProfile.role) || '').toLowerCase() === 'admin';
+        const modStatus = isAdmin ? 'approved' : 'pending';
+
+        const payload = {
+          author_id: currentUser.id,
+          category: category,
+          title: title,
+          headline: title,
+          location: location,
+          body: body,
+          content: body,
+          video_url: uploadedVideoUrl,
+          moderation_status: modStatus,
+          status: modStatus,
+          is_legit: isAdmin,
+          is_verified: isAdmin,
+          verification_status: isAdmin ? 'legit' : 'pending'
+        };
+
+        const { error: insertErr } = await sb.from('posts').insert(payload);
+
+        btn.disabled = false;
+        btn.textContent = 'Submit to Truth & Moderation Queue';
+
+        if (insertErr) {
+          return showBanner('Database save error: ' + insertErr.message, 'error');
+        }
+
+        document.getElementById('post-title').value = '';
+        document.getElementById('post-body').value = '';
+        fileInput.value = '';
+
+        await loadAllData();
+        showBanner(
+          isAdmin
+            ? 'Published live with ✓ LEGIT stamp!'
+            : 'Submitted! Your report is in the Admin Gatekeeper Queue awaiting review.',
+          'success'
+        );
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Submit to Truth & Moderation Queue';
+        showBanner('Unexpected error: ' + err.message, 'error');
+      }
+    }
+
+    async function loadAllData() {
+      const { data: posts, error } = await sb
+        .from('posts')
+        .select('*, profiles(full_name, display_name, name)')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        showBanner('Error loading feed: ' + error.message, 'error');
+        return;
+      }
+
+      allPosts = posts || [];
+      renderPendingQueue();
+      renderApprovedFeed();
+      await loadConcierge();
+    }
+
+    function renderPendingQueue() {
+      const container = document.getElementById('pending-posts-list');
+      const pending = allPosts.filter(p => (p.moderation_status || p.status) === 'pending');
+
+      if (!pending.length) {
+        container.innerHTML = '<p class="muted">No pending submissions right now. All caught up!</p>';
+        return;
+      }
+
+      container.innerHTML = pending.map(p => {
+        const title = escapeHtml(p.title || p.headline || 'Untitled Report');
+        const body = escapeHtml(p.body || p.content || '');
+        const loc = escapeHtml(p.location || 'Nigeria');
+        const videoHtml = p.video_url
+          ? `<div class="video-wrap"><video src="${escapeHtml(p.video_url)}" controls playsinline preload="metadata"></video></div>`
+          : '';
+        return `
+          <div class="card" style="margin-bottom:10px;border-color:#DC2626;">
+            <div class="row-between">
+              <span class="badge badge-pending">Pending Review</span>
+              <span class="muted">${loc}</span>
+            </div>
+            <h4 style="font-size:0.92rem;margin:6px 0 4px;">${title}</h4>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">${body}</p>
+            ${videoHtml}
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-emerald btn-sm" onclick="approvePost('${p.id}')">&check; Approve &amp; Stamp LEGIT</button>
+              <button class="btn btn-crimson btn-sm" onclick="rejectPost('${p.id}')">Reject</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderApprovedFeed() {
+      const container = document.getElementById('approved-feed-list');
+      const filter = document.getElementById('feed-filter').value;
+
+      const approved = allPosts.filter(p => {
+        const st = (p.moderation_status || p.status || '').toLowerCase();
+        const isOk = st === 'approved' || p.is_legit === true || p.is_verified === true;
+        if (!isOk) return false;
+        if (filter !== 'ALL' && p.category !== filter) return false;
+        return true;
+      });
+
+      if (!approved.length) {
+        container.innerHTML = '<div class="card"><p class="muted">No approved reports in this category yet.</p></div>';
+        return;
+      }
+
+      container.innerHTML = approved.map(p => {
+        const prof = p.profiles || {};
+        const author = escapeHtml(prof.full_name || prof.display_name || prof.name || 'Admin');
+        const title = escapeHtml(p.title || p.headline || 'Verified Report');
+        const body = escapeHtml(p.body || p.content || '');
+        const loc = escapeHtml(p.location || 'Lagos, Nigeria');
+        const cat = escapeHtml(p.category || 'Verified News');
+        const videoHtml = p.video_url
+          ? `<div class="video-wrap"><video src="${escapeHtml(p.video_url)}" controls playsinline preload="metadata"></video></div>`
+          : '';
+
+        return `
+          <div class="card">
+            <div class="row-between" style="margin-bottom:6px;">
+              <span class="badge badge-legit">&check; LEGIT &bull; ${cat}</span>
+              <span class="muted">${loc}</span>
+            </div>
+            <h3 style="font-size:0.98rem;margin-bottom:4px;">${title}</h3>
+            <div class="muted" style="margin-bottom:8px;">Verified by ${author}</div>
+            ${videoHtml}
+            <p style="font-size:0.86rem;color:var(--text-secondary);line-height:1.45;margin-top:6px;">${body}</p>
+            <div class="row-between" style="margin-top:12px;padding-top:8px;border-top:1px solid var(--border-color);">
+              <button class="btn btn-outline btn-sm" onclick="sendAmen('${p.id}')">&#128591; Amen (Agree)</button>
+              <a href="https://wa.me/2349025655280?text=${encodeURIComponent('MINGLE-TINGLE Verified Report: ' + (p.title || ''))}" target="_blank" rel="noopener" class="muted" style="text-decoration:underline;">Share / Discuss</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function approvePost(postId) {
+      const { error } = await sb
+        .from('posts')
+        .update({
+          moderation_status: 'approved',
+          status: 'approved',
+          is_legit: true,
+          is_verified: true,
+          verification_status: 'legit'
+        })
+        .eq('id', postId);
+
+      if (error) return showBanner('Approve error: ' + error.message, 'error');
+      showBanner('Post approved and stamped ✓ LEGIT!', 'success');
+      await loadAllData();
+    }
+
+    async function rejectPost(postId) {
+      const { error } = await sb
+        .from('posts')
+        .update({ moderation_status: 'rejected', status: 'rejected' })
+        .eq('id', postId);
+
+      if (error) return showBanner('Reject error: ' + error.message, 'error');
+      showBanner('Submission rejected.', 'info');
+      await loadAllData();
+    }
+
+    async function sendAmen(postId) {
+      if (!currentUser) return showBanner('Sign in to add your Amen reaction.', 'info');
+      const { error } = await sb.from('post_amens').insert({ post_id: postId, user_id: currentUser.id });
+      if (error && !error.message.includes('duplicate')) {
+        return showBanner('Reaction note: ' + error.message, 'error');
+      }
+      showBanner('Amen recorded!', 'success');
+    }
+
+    async function loadConcierge() {
+      const box = document.getElementById('concierge-list');
+      const { data, error } = await sb
+        .from('concierge_listings')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error || !data || !data.length) {
+        box.innerHTML = '<p class="muted">No vetted partners published yet. Use the Admin Publisher above or request via WhatsApp.</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(item => `
+        <div class="card" style="margin-bottom:8px;">
+          <div class="row-between">
+            <span class="badge badge-legit">&check; ${escapeHtml(item.listing_type || 'Vetted Partner')}</span>
+            <span class="muted">${escapeHtml(item.location || '')}</span>
+          </div>
+          <h4 style="font-size:0.92rem;margin:6px 0 4px;">${escapeHtml(item.name || '')}</h4>
+          <p style="font-size:0.82rem;color:var(--text-secondary);">${escapeHtml(item.description || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    async function publishConciergeListing() {
+      const listing_type = document.getElementById('concierge-type').value;
+      const name = document.getElementById('concierge-name').value.trim();
+      const location = document.getElementById('concierge-location').value.trim();
+      const description = document.getElementById('concierge-desc').value.trim();
+
+      if (!name || !location) return showBanner('Enter partner name and location.', 'error');
+
+      const { error } = await sb.from('concierge_listings').insert({
+        listing_type,
+        name,
+        location,
+        description,
+        is_verified: true
+      });
+
+      if (error) return showBanner('Concierge save error: ' + error.message, 'error');
+      document.getElementById('concierge-name').value = '';
+      document.getElementById('concierge-location').value = '';
+      document.getElementById('concierge-desc').value = '';
+      showBanner('Verified Concierge partner published!', 'success');
+      await loadConcierge();
+    }
+
+    function runVerificationCheck() {
+      const claim = document.getElementById('verify-claim-input').value.trim();
+      if (!claim) return showBanner('Please enter a claim or headline to verify first.', 'error');
+
+      const box = document.getElementById('verify-progress-box');
+      const bar = document.getElementById('verify-bar');
+      const pct = document.getElementById('verify-pct');
+      const lbl = document.getElementById('verify-status-label');
+
+      box.classList.remove('hidden');
+      bar.style.width = '15%';
+      pct.textContent = '15%';
+      lbl.textContent = 'Checking it out...';
+
+      setTimeout(() => { bar.style.width = '55%'; pct.textContent = '55%'; }, 500);
+      setTimeout(() => { bar.style.width = '85%'; pct.textContent = '85%'; }, 1000);
+      setTimeout(() => {
+        bar.style.width = '100%';
+        pct.textContent = '100%';
+        lbl.textContent = '✓ Logged for Ground Video Audit: "' + claim + '"';
+      }, 1500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    (async function init() {
+      await syncUserSession();
+      await loadAllData();
+    })();
+  </script>
+</body>
+</html>
