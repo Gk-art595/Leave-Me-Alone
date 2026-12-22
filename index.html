@@ -134,6 +134,10 @@
       border-top: 1px solid var(--navy-border);
       border-bottom: 2px solid var(--gold);
       padding: 20px 18px;
+            max-height: 75vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
     .mega-drawer.open { display: block; }
     .drawer-inner {
@@ -981,6 +985,29 @@
           if (!clickedInside) {
             drawer.classList.add('hidden');
             if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        }
+      });
+    })();
+  </script>
+    <script>
+    (function () {
+      const megaDrawer = document.querySelector('.mega-drawer');
+      if (!megaDrawer) return;
+
+      // Close drawer when tapping any link inside it
+      megaDrawer.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          megaDrawer.classList.remove('open');
+        });
+      });
+
+      // Close drawer when tapping outside the header/drawer
+      document.addEventListener('click', (e) => {
+        if (megaDrawer.classList.contains('open')) {
+          const header = megaDrawer.closest('header');
+          if (header && !header.contains(e.target)) {
+            megaDrawer.classList.remove('open');
           }
         }
       });
