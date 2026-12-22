@@ -69,16 +69,17 @@
 <body>
   <header class="topbar">
     <div>
-  <a href="index.html"
-           style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(217, 168, 46, 0.45); background: rgba(217, 168, 46, 0.12); color: #D9A82E; font-size: 12px; font-weight: 700; text-decoration: none; margin-right: 10px;"
-           title="Back to Leave Me Alone Movement Main Site">
-          <span>←</span>
-          <span>Site</span>
-        </a>
+
       <div class="logo-stack"><span>MINGLE</span><span>TINGLE</span></div>
       <div class="tagline">Veritable connect, veritable news</div>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
+                <a href="index.html"
+             style="display: inline-flex; align-items: center; gap: 3px; padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(217, 168, 46, 0.45); background: rgba(217, 168, 46, 0.12); color: #D9A82E; font-size: 11px; font-weight: 700; text-decoration: none;"
+             title="Back to Main Site">
+            ← Site
+          </a>
+
       <button class="btn btn-outline" onclick="toggleTheme()" id="themeBtn">Ivory Mode</button>
       <button class="btn btn-gold" onclick="toggleAuthModal()" id="authBtn">Sign In</button>
     </div>
@@ -106,6 +107,13 @@
           <button class="btn btn-outline" onclick="loadPosts()">Refresh</button>
         </div>
         <div id="pendingList" style="font-size:12px; color:var(--text-muted);">No pending submissions right now.</div>
+              <!-- Admin Pending Comments Queue (First-Time / Unverified Members) -->
+      <div id="admin-pending-comments-wrap" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(217, 168, 46, 0.35);">
+        <h4 style="margin: 0 0 8px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; color: #D9A82E;">
+          💬 Pending Comments Awaiting Approval
+        </h4>
+        <div id="admin-pending-comments-list" style="display: grid; gap: 8px;"></div>
+      </div>
       </div>
 
       <!-- Post Video Evidence Form -->
@@ -625,6 +633,144 @@
       initBelieversConnect();
     })();
   </script>
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+      const sb = window.supabaseClient || (window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
+      if (!sb) return;
 
+      async function initHybridComments() {
+        const { data: { user } } = await sb.auth.getUser();
+        let isAdmin = false;
+        if (user) {
+          const { data: me } = await sb.from('profiles').select('role').eq('id', user.id).single();
+          isAdmin = me && (me.role === 'admin' || me.role === 'verifier');
+        }
+
+        // 1. Load Admin Pending Comments Queue
+        if (isAdmin) {
+          const { data: pending } = await sb
+            .from('post_comments')
+            .select('id, body, created_at, profiles(full_name)')
+            .eq('moderation_status', 'pending')
+            .order('created_at', { ascending: true });
+
+          if (pending && pending.length > 0) {
+            const wrap = document.getElementById('admin-pending-comments-wrap');
+            const list = document.getElementById('admin-pending-comments-list');
+            if (wrap && list) {
+              wrap.style.display = 'block';
+              list.innerHTML = pending.map(c => `
+                <div style="padding: 10px; border-radius: 10px; background: #050B1A; border: 1px solid rgba(255,255,255,0.12); font-size: 12px;">
+                  <strong style="color: #D9A82E;">${(c.profiles && c.profiles.full_name) || 'Member'}:</strong>
+                  <p style="margin: 4px 0 8px 0; color: #E2E8F0;">${c.body}</p>
+                  <div style="display: flex; gap: 8px;">
+                    <button type="button" onclick="window.moderateComment('${c.id}', 'approved')"
+                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #10B981; color: #050B1A; font-weight: 800; cursor: pointer;">
+                      ✓ Approve
+                    </button>
+                    <button type="button" onclick="window.moderateComment('${c.id}', 'rejected')"
+                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #B91C1C; color: #FFFFFF; font-weight: 700; cursor: pointer;">
+                      ✕ Reject
+                    </button>
+                  </div>
+                </div>
+              `).join('');
+            }
+          }
+        }
+
+        window.moderateComment = async function (commentId, status) {
+          await sb.from('post_comments').update({ moderation_status: status }).eq('id', commentId);
+          window.location.reload();
+        };
+
+        // 2. Attach Comment Boxes to Each Approved Post Card
+        const { data: posts } = await sb
+          .from('posts')
+          .select('id, title')
+          .eq('moderation_status', 'approved')
+          .order('created_at', { ascending: false });
+
+        if (!posts || posts.length === 0) return;
+
+        const { data: allComments } = await sb
+          .from('post_comments')
+          .select('id, post_id, body, moderation_status, created_at, profiles(full_name, avatar_url, is_verified)')
+          .order('created_at', { ascending: true });
+
+        // Match rendered post cards on the page
+        setTimeout(() => {
+          const feedContainer = document.getElementById('feed-list') || document.getElementById('posts-container') || document.querySelector('#tab-feed');
+          if (!feedContainer) return;
+
+          const cards = Array.from(feedContainer.querySelectorAll('article, .post-card, .feed-card'));
+          posts.forEach((post, idx) => {
+            const card = cards[idx];
+            if (!card || card.querySelector('.mt-comments-box')) return;
+
+            const postComments = (allComments || []).filter(c => c.post_id === post.id);
+            const box = document.createElement('div');
+            box.className = 'mt-comments-box';
+            box.style.cssText = 'margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px;';
+
+            const commentsHtml = postComments.map(c => {
+              const author = c.profiles || {};
+              const pendingTag = c.moderation_status === 'pending' ? ' <span style="color:#EAB308;">(Pending Review)</span>' : '';
+              const delBtn = isAdmin ? ` <button type="button" onclick="window.moderateComment('${c.id}', 'rejected')" style="margin-left:6px; color:#F87171; background:none; border:none; font-size:11px; cursor:pointer;">Delete</button>` : '';
+              return `
+                <div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding: 8px; border-radius: 10px; background: rgba(5, 11, 26, 0.65);">
+                  <img src="${author.avatar_url || 'logo.png.jpg'}" alt="" style="width: 26px; height: 26px; border-radius: 999px; object-fit: cover; border: 1px solid #D9A82E;" />
+                  <div style="flex: 1;">
+                    <strong style="color: #D9A82E;">${author.full_name || 'Believer'}</strong>${author.is_verified ? ' <span style="color:#34D399;">✓</span>' : ''}${pendingTag}${delBtn}
+                    <p style="margin: 2px 0 0 0; color: #E2E8F0; line-height: 1.4;">${c.body}</p>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            box.innerHTML = `
+              <div style="font-weight: 700; color: #CBD5E1; margin-bottom: 6px;">💬 Brethren Comments (${postComments.length})</div>
+              <div>${commentsHtml}</div>
+              ${user ? `
+                <form class="mt-comment-form" data-post-id="${post.id}" style="display: flex; gap: 6px; margin-top: 6px;">
+                  <input type="text" required placeholder="Add a public testimony or ground note..."
+                         style="flex: 1; padding: 8px 10px; border-radius: 8px; background: #050B1A; border: 1px solid rgba(255,255,255,0.16); color: #FFFFFF; font-size: 12px;" />
+                  <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; font-size: 12px; cursor: pointer;">
+                    Post
+                  </button>
+                </form>
+              ` : '<p style="margin: 4px 0 0 0; color: #94A3B8; font-size: 11px;">Sign in to join the public fellowship discussion.</p>'}
+            `;
+
+            card.appendChild(box);
+          });
+
+          document.querySelectorAll('.mt-comment-form').forEach(form => {
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const input = form.querySelector('input');
+              const text = input.value.trim();
+              if (!text) return;
+              const postId = form.getAttribute('data-post-id');
+              const { error } = await sb.from('post_comments').insert({
+                post_id: postId,
+                author_id: user.id,
+                body: text
+              });
+              if (error) {
+                alert('Could not post comment: ' + error.message);
+              } else {
+                window.location.reload();
+              }
+            });
+          });
+        }, 900);
+      }
+
+      initHybridComments();
+    })();
+  </script>
 </body>
 </html>
