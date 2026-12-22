@@ -204,6 +204,48 @@
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Connect with verified brethren across cities and nations for fellowship, Fountain Fellowship cells, and Kingdom service.</p>
         <a href="https://wa.me/2349025655280?text=Hello%20Believers%20Connect%2C%20I%20want%20to%20link%20with%20brethren%20in%20my%20city." target="_blank" class="btn btn-gold" style="display:inline-block; text-decoration:none;">Connect via Fellowship Desk</a>
       </div>
+            <!-- Believer Profile Setup (Photo, City, WhatsApp & Fellowship Cell) -->
+      <div id="believer-profile-card" style="display: none; margin-top: 18px; padding: 16px; border-radius: 14px; background: rgba(5, 11, 26, 0.85); border: 1px solid rgba(217, 168, 46, 0.35);">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <img id="my-avatar-preview" src="logo.png.jpg" alt="Believer Portrait"
+               style="width: 54px; height: 54px; border-radius: 999px; object-fit: cover; border: 2px solid #D9A82E; background: #091533;" />
+          <div>
+            <h4 id="my-profile-name" style="margin: 0; font-size: 15px; font-weight: 700; color: #FFFFFF;">Your Believer Profile</h4>
+            <span id="my-verified-badge" style="display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 700; color: #D9A82E;">
+              ⏳ Pending Ground Verification
+            </span>
+          </div>
+        </div>
+
+        <form id="believer-profile-form" style="display: grid; gap: 10px; font-size: 13px;">
+          <div>
+            <label style="display: block; font-size: 11px; color: #CBD5E1; margin-bottom: 4px;">📸 Upload Believer Photograph (Clear Headshot):</label>
+            <input id="prof-avatar-file" type="file" accept="image/*" style="width: 100%; font-size: 12px; color: #CBD5E1;" />
+          </div>
+          <input id="prof-city" type="text" placeholder="City & State / Country (e.g., Lagos, Nigeria)"
+                 style="width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px; background: #091533; border: 1px solid rgba(255,255,255,0.15); color: #FFFFFF;" />
+          <input id="prof-whatsapp" type="tel" placeholder="WhatsApp Number (for Fellowship & Triage verification)"
+                 style="width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px; background: #091533; border: 1px solid rgba(255,255,255,0.15); color: #FFFFFF;" />
+          <input id="prof-fellowship" type="text" placeholder="Fountain Fellowship Cell / Sponsor Leader"
+                 style="width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px; background: #091533; border: 1px solid rgba(255,255,255,0.15); color: #FFFFFF;" />
+          <button type="submit" id="prof-save-btn"
+                  style="padding: 10px 14px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; cursor: pointer;">
+            Save Believer Profile
+          </button>
+        </form>
+      </div>
+
+      <!-- Public Verified Brethren Directory -->
+      <div style="margin-top: 20px;">
+        <h4 style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #D9A82E;">
+          🤝 Verified Brethren Public Network
+        </h4>
+        <div id="brethren-directory-list" style="display: grid; gap: 10px;">
+          <p style="font-size: 12px; color: #94A3B8; margin: 0;">Loading verified brethren directory...</p>
+        </div>
+      </div>
+
+
     </section>
   </div>
 
@@ -476,5 +518,113 @@
 
     refreshUserState();
   </script>
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+      const sb = window.supabaseClient || (window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
+      if (!sb) return;
+
+      async function initBelieversConnect() {
+        // 1. Load Verified Brethren into Public Directory
+        const dirList = document.getElementById('brethren-directory-list');
+        if (dirList) {
+          const { data: members } = await sb
+            .from('profiles')
+            .select('id, full_name, role, is_verified, city, fellowship_ref, avatar_url')
+            .eq('is_verified', true)
+            .order('full_name', { ascending: true });
+
+          if (members && members.length > 0) {
+            dirList.innerHTML = members.map(m => `
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(5, 11, 26, 0.85); border: 1px solid rgba(255,255,255,0.08);">
+                <img src="${m.avatar_url || 'logo.png.jpg'}" alt="${m.full_name || 'Believer'}"
+                     style="width: 46px; height: 46px; border-radius: 999px; object-fit: cover; border: 1.5px solid #D9A82E; shrink: 0;" />
+                <div style="min-width: 0; flex: 1;">
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <strong style="font-size: 14px; color: #FFFFFF;">${m.full_name || 'Kingdom Believer'}</strong>
+                    <span style="font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: rgba(16, 185, 129, 0.2); color: #34D399;">✓ VERIFIED</span>
+                  </div>
+                  <p style="margin: 2px 0 0 0; font-size: 12px; color: #CBD5E1;">
+                    📍 ${m.city || 'Location not set'} ${m.fellowship_ref ? '• ⛪ ' + m.fellowship_ref : ''}
+                  </p>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            dirList.innerHTML = '<p style="font-size: 12px; color: #94A3B8; margin: 0;">No verified brethren listed yet. Complete your profile above to appear once verified.</p>';
+          }
+        }
+
+        // 2. Load Current User Profile Card
+        const { data: { user } } = await sb.auth.getUser();
+        if (!user) return;
+
+        const profCard = document.getElementById('believer-profile-card');
+        if (profCard) profCard.style.display = 'block';
+
+        const { data: me } = await sb
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        if (me) {
+          document.getElementById('my-profile-name').textContent = me.full_name || user.email;
+          if (me.avatar_url) document.getElementById('my-avatar-preview').src = me.avatar_url;
+          if (me.city) document.getElementById('prof-city').value = me.city;
+          if (me.whatsapp_phone) document.getElementById('prof-whatsapp').value = me.whatsapp_phone;
+          if (me.fellowship_ref) document.getElementById('prof-fellowship').value = me.fellowship_ref;
+          if (me.is_verified || me.role === 'admin') {
+            document.getElementById('my-verified-badge').textContent = '✓ Verified Kingdom Member';
+            document.getElementById('my-verified-badge').style.color = '#34D399';
+          }
+        }
+
+        // 3. Handle Profile & Photograph Save
+        const profForm = document.getElementById('believer-profile-form');
+        if (profForm) {
+          profForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('prof-save-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving Profile...';
+
+            try {
+              let avatarUrl = me ? me.avatar_url : null;
+              const fileInput = document.getElementById('prof-avatar-file');
+              if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const path = `avatars/${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
+                const { error: upErr } = await sb.storage.from('mingle-videos').upload(path, file, { upsert: true });
+                if (upErr) throw upErr;
+                const { data: pub } = sb.storage.from('mingle-videos').getPublicUrl(path);
+                avatarUrl = pub.publicUrl;
+              }
+
+              const { error: updErr } = await sb.from('profiles').update({
+                city: document.getElementById('prof-city').value.trim(),
+                whatsapp_phone: document.getElementById('prof-whatsapp').value.trim(),
+                fellowship_ref: document.getElementById('prof-fellowship').value.trim(),
+                avatar_url: avatarUrl
+              }).eq('id', user.id);
+
+              if (updErr) throw updErr;
+              alert('Believer profile & photograph saved!');
+              window.location.reload();
+            } catch (err) {
+              alert('Error saving profile: ' + err.message);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = 'Save Believer Profile';
+            }
+          });
+        }
+      }
+
+      initBelieversConnect();
+    })();
+  </script>
+
 </body>
 </html>
