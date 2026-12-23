@@ -1,0 +1,25 @@
+{
+  "name": "AMINGLE | Mingle, Not Mangled",
+  "short_name": "AMINGLE",
+  "description": "Let the children know that I love them, saith the LORD. AMINGLE — Mingle, Not Mangled!",
+  "start_url": "./amingle.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050B1A",
+  "theme_color": "#D9A82E",
+  "icons": [
+    {
+      "src": "logo.png.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
