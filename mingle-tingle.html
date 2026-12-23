@@ -187,6 +187,38 @@
         <h4 style="margin-top:6px; font-size:15px;">Trusted Point-Men &amp; Airport Escorts</h4>
         <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Verified local coordinators who meet traveling brethren safely at airports and transit terminals.</p>
       </div>
+            <!-- Live Database Vetted Concierge Listings -->
+      <div id="live-concierge-list" style="margin-top: 16px; display: grid; gap: 12px;"></div>
+
+      <!-- Admin-Only: Add Vetted Travel / Safe Haven Partner -->
+      <div id="admin-concierge-box" style="display: none; margin-top: 20px; padding: 16px; border-radius: 14px; background: rgba(5, 11, 26, 0.9); border: 1.5px solid rgba(217, 168, 46, 0.45);">
+        <h4 style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #D9A82E;">
+          ✈️ Admin: Add Vetted Hotel, Eatery, or Point-Man
+        </h4>
+        <form id="admin-concierge-form" style="display: grid; gap: 10px; font-size: 13px;">
+          <select id="conc-category" required
+                  style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #091533; border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF;">
+            <option value="Safe Hotels & Stays">🏨 Safe Hotels & Stays</option>
+            <option value="Verified Eateries & Restaurants">🍽️ Verified Eateries & Restaurants</option>
+            <option value="Trusted Point-Men & Airport Escorts">🛡️ Trusted Point-Men & Airport Escorts</option>
+            <option value="Visa & Travel Guidance">🛂 Visa & Travel Guidance</option>
+          </select>
+
+          <input id="conc-name" type="text" required placeholder="Partner / Hotel / Point-Man Name"
+                 style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #091533; border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF;" />
+
+          <input id="conc-city" type="text" required placeholder="City & Country (e.g., Ikeja, Lagos • Abuja • London)"
+                 style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #091533; border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF;" />
+
+          <textarea id="conc-desc" rows="3" required placeholder="Inspection details, safety notes, or escort coverage..."
+                    style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #091533; border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF;"></textarea>
+
+          <button type="submit" id="conc-submit-btn"
+                  style="padding: 10px 14px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; cursor: pointer;">
+            Publish Vetted Listing
+          </button>
+        </form>
+      </div>
     </section>
 
     <!-- TAB 4: WHOLESOME HARVEST -->
@@ -774,6 +806,89 @@
       }
 
       initHybridComments();
+    })();
+  </script>
+    <script>
+    (function () {
+      const SUPABASE_URL = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+      const sb = window.supabaseClient || (window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
+      if (!sb) return;
+
+      async function initConciergeAdmin() {
+        const { data: { user } } = await sb.auth.getUser();
+        let isAdmin = false;
+        if (user) {
+          const { data: me } = await sb.from('profiles').select('role').eq('id', user.id).single();
+          isAdmin = me && me.role === 'admin';
+        }
+
+        if (isAdmin) {
+          const box = document.getElementById('admin-concierge-box');
+          if (box) box.style.display = 'block';
+        }
+
+        // Load dynamic vetted listings
+        const listEl = document.getElementById('live-concierge-list');
+        if (listEl) {
+          const { data: items } = await sb
+            .from('concierge_listings')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          if (items && items.length > 0) {
+            listEl.innerHTML = items.map(item => `
+              <div style="padding: 14px; border-radius: 14px; background: rgba(9, 21, 51, 0.9); border: 1px solid rgba(217, 168, 46, 0.35);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                  <span style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: rgba(16, 185, 129, 0.2); color: #34D399;">
+                    ${item.badge || '✓ VETTED PARTNER'} • ${item.category}
+                  </span>
+                  ${isAdmin ? `<button type="button" onclick="window.deleteConcierge('${item.id}')" style="background: none; border: none; color: #F87171; font-size: 11px; cursor: pointer;">Delete</button>` : ''}
+                </div>
+                <h4 style="margin: 0 0 2px 0; font-size: 15px; font-weight: 700; color: #FFFFFF;">${item.name}</h4>
+                <p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 600; color: #D9A82E;">📍 ${item.city}</p>
+                <p style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.5;">${item.description}</p>
+              </div>
+            `).join('');
+          }
+        }
+
+        window.deleteConcierge = async function (id) {
+          if (!confirm('Remove this vetted listing?')) return;
+          await sb.from('concierge_listings').delete().eq('id', id);
+          window.location.reload();
+        };
+
+        const form = document.getElementById('admin-concierge-form');
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('conc-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Publishing...';
+
+            try {
+              const { error } = await sb.from('concierge_listings').insert({
+                category: document.getElementById('conc-category').value,
+                name: document.getElementById('conc-name').value.trim(),
+                city: document.getElementById('conc-city').value.trim(),
+                description: document.getElementById('conc-desc').value.trim(),
+                badge: '✓ VETTED PARTNER'
+              });
+              if (error) throw error;
+              alert('Vetted travel/concierge partner published!');
+              window.location.reload();
+            } catch (err) {
+              alert('Error publishing listing: ' + err.message);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = 'Publish Vetted Listing';
+            }
+          });
+        }
+      }
+
+      initConciergeAdmin();
     })();
   </script>
 </body>
