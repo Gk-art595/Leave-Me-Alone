@@ -3,322 +3,226 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AMINGLE | Mingle, Not Mangled — CEAPS Kingdom Kids</title>
-  <meta name="description" content="Let the children know that I love them, saith the LORD. AMINGLE — Mingle, Not Mangled." />
+  <title>AMINGLE | Mingle, Not Mangled</title>
   <link rel="icon" type="image/jpeg" href="logo.png.jpg" />
   <link rel="apple-touch-icon" href="logo.png.jpg" />
   <script src="https://jsdelivr.net"></script>
   <style>
-    :root {
-      --navy: #050B1A;
-      --navy-card: #0B1938;
-      --sky: #0EA5E9;
-      --gold: #D9A82E;
-      --gold-bright: #FACC15;
-      --emerald: #10B981;
-      --coral: #F97316;
-      --text: #F8FAFC;
-      --muted: #CBD5E1;
-    }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #050B1A 0%, #09183A 100%);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 40px;
-    }
-    .covenant-strip {
-      background: linear-gradient(90deg, #D9A82E, #FACC15, #D9A82E);
-      color: #050B1A;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 7px 12px;
-      letter-spacing: 0.02em;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(5, 11, 26, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1.5px solid rgba(217, 168, 46, 0.35);
-      padding: 12px 16px;
-    }
-    .header-inner {
-      max-width: 760px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand img {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      border: 2px solid var(--gold);
-      object-fit: cover;
-    }
-    .brand-title {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: var(--gold-bright);
-      line-height: 1.1;
-    }
-    .brand-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: #38BDF8;
-    }
-    .btn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(217, 168, 46, 0.45);
-      background: rgba(217, 168, 46, 0.12);
-      color: var(--gold-bright);
-      font-size: 12px;
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .guardrail-card {
-      background: rgba(14, 165, 233, 0.14);
-      border: 1.5px solid rgba(56, 189, 248, 0.45);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-    }
-    .guardrail-card strong {
-      display: block;
-      color: #38BDF8;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
-    }
-    .guardrail-card p {
-      margin: 0;
-      font-size: 13px;
-      color: #E2E8F0;
-      line-height: 1.5;
-    }
-    .desk-card {
-      background: var(--navy-card);
-      border: 2px solid rgba(217, 168, 46, 0.55);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
-    }
-    .desk-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid rgba(217, 168, 46, 0.3);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-    .badge-gold {
-      background: var(--gold);
-      color: #050B1A;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .parent-tip-box {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      font-size: 13px;
-      color: #D1FAE5;
-    }
-    .tab-bar {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    @media (min-width: 600px) {
-      .tab-bar { grid-template-columns: repeat(4, 1fr); }
-    }
-    .tab-btn {
-      padding: 11px 10px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(255,255,255,0.14);
-      background: rgba(11, 25, 56, 0.85);
-      color: #E2E8F0;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-    }
-    .tab-btn.active {
-      background: var(--gold);
-      color: #050B1A;
-      border-color: var(--gold-bright);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .game-card {
-      background: var(--navy-card);
-      border: 1.5px solid rgba(255,255,255,0.12);
-      border-radius: 18px;
-      padding: 18px;
-    }
-    .soccer-pitch {
-      background: linear-gradient(180deg, #065F46 0%, #047857 100%);
-      border: 3px solid #ECFDF5;
-      border-radius: 16px;
-      padding: 18px;
-      text-align: center;
-      margin: 14px 0;
-    }
-    .goal-zones {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 14px 0;
-    }
-    .kick-btn {
-      padding: 14px 8px;
-      border-radius: 12px;
-      border: 2px solid #FACC15;
-      background: rgba(5, 11, 26, 0.75);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .kick-btn:active { transform: scale(0.96); }
-    .quote-box {
-      background: rgba(5, 11, 26, 0.92);
-      border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 14px;
-      text-align: left;
-    }
-    .choice-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 11px 12px;
-      margin-top: 8px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #0B1938;
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    input, textarea {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #050B1A;
-      color: #FFFFFF;
-      font-size: 13px;
-      margin-top: 6px;
-    }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #050B1A; color: #F8FAFC; padding-bottom: 40px; }
+    .strip { background: #D9A82E; color: #050B1A; text-align: center; font-size: 12px; font-weight: 800; padding: 7px 12px; }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(5, 11, 26, 0.96); border-bottom: 1.5px solid rgba(217, 168, 46, 0.4); padding: 12px 16px; }
+    .hdr-row { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 999px; border: 2px solid #D9A82E; object-fit: cover; }
+    .pill { padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(217, 168, 46, 0.45); background: rgba(217, 168, 46, 0.12); color: #FACC15; font-size: 11px; font-weight: 800; text-decoration: none; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .card { background: #0B1938; border: 1.5px solid rgba(217, 168, 46, 0.45); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 11px 8px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.15); background: #0B1938; color: #E2E8F0; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: #D9A82E; color: #050B1A; border-color: #FACC15; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .pitch { background: #065F46; border: 2px solid #ECFDF5; border-radius: 14px; padding: 16px; text-align: center; margin: 12px 0; }
+    .kicks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .kick-btn { padding: 12px 6px; border-radius: 10px; border: 2px solid #FACC15; background: #050B1A; color: #FFFFFF; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .choice-btn { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #050B1A; color: #FFFFFF; font-size: 13px; cursor: pointer; }
+    .inp { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #050B1A; color: #FFFFFF; font-size: 13px; margin-top: 8px; }
   </style>
 </head>
 <body>
-
-  <!-- Prophetic Decree Top Strip -->
-  <div class="covenant-strip">
-    “Let the children know that I love them, saith the LORD” • CEAPS Kingdom Kids
-  </div>
-
-  <!-- Sticky Header -->
+  <div class="strip">“Let the children know that I love them, saith the LORD” • CEAPS Kingdom Kids</div>
   <header>
-    <div class="header-inner">
+    <div class="hdr-row">
       <div class="brand">
-        <img src="logo.png.jpg" alt="AMINGLE Crest" />
+        <img src="logo.png.jpg" alt="AMINGLE" />
         <div>
-          <div class="brand-title">AMINGLE</div>
-          <div class="brand-sub">Mingle, Not Mangled!</div>
+          <div style="font-size: 20px; font-weight: 900; color: #FACC15; letter-spacing: 0.05em;">AMINGLE</div>
+          <div style="font-size: 11px; font-weight: 700; color: #38BDF8;">Mingle, Not Mangled!</div>
         </div>
       </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <a href="index.html" class="btn-pill">← Site</a>
-        <a href="mingle-tingle.html" class="btn-pill">Mingle-Tingle</a>
+      <div style="display: flex; gap: 6px;">
+        <a href="index.html" class="pill">← Site</a>
+        <a href="mingle-tingle.html" class="pill">Mingle-Tingle</a>
       </div>
     </div>
   </header>
-
-  <main class="container">
-
-    <!-- Mingle, Not Mangled Guardrail Banner -->
-    <div class="guardrail-card">
-      <strong>🛡️ Covenant Rule: Mingle, Not Mangled!</strong>
-      <p>
-        Love, laugh, and play together with warm hearts—but never copy bad attitudes, trash talk, or corrupt habits. Stay pure, joyful, and sharp in God’s Word!
-      </p>
+  <main class="wrap">
+    <div class="card" style="background: rgba(14, 165, 233, 0.14); border-color: #38BDF8;">
+      <strong style="color: #38BDF8; font-size: 12px; text-transform: uppercase;">🛡️ Covenant Rule: Mingle, Not Mangled!</strong>
+      <p style="margin: 4px 0 0 0; font-size: 13px; line-height: 1.5;">Love, laugh, and play together with warm hearts—never copy bad attitudes, trash talk, or corrupt habits!</p>
     </div>
-
-    <!-- BIG DADDY'S DESK (Pastor's Broadcast of the Father's Love) -->
-    <section class="desk-card">
-      <div class="desk-header">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span class="badge-gold">Big Daddy’s Desk</span>
-          <h2 style="margin: 0; font-size: 16px; font-weight: 900; color: var(--gold-bright);">
-            The Father’s Heart for His Heritage
-          </h2>
-        </div>
-        <span id="bdd-date" style="font-size: 11px; color: var(--muted);">Broadcast to Children &amp; Parents</span>
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(217,168,46,0.3); padding-bottom: 8px; margin-bottom: 10px;">
+        <span style="background: #D9A82E; color: #050B1A; font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 6px;">BIG DADDY’S DESK</span>
+        <span id="bdd-date" style="font-size: 11px; color: #CBD5E1;">Father’s Love Broadcast</span>
       </div>
-
-      <h3 id="bdd-title" style="margin: 0 0 6px 0; font-size: 18px; color: #FFFFFF;">
-        You Are God’s Royal Heritage — Loved Beyond Measure!
-      </h3>
-      <p id="bdd-scripture" style="margin: 0 0 10px 0; font-size: 12px; font-weight: 700; color: #38BDF8;">
-        Psalm 127:3 • Mark 10:14 • Proverbs 22:6
-      </p>
-
-      <!-- Short Audio Player -->
-      <div id="bdd-audio-wrap" style="display: none; margin-bottom: 12px; padding: 10px; border-radius: 12px; background: rgba(5,11,26,0.85);">
-        <span style="display: block; font-size: 11px; font-weight: 800; color: var(--gold-bright); margin-bottom: 5px;">
-          🎙️ Listen to Big Daddy’s Voice Note:
-        </span>
+      <h3 id="bdd-title" style="margin: 0 0 4px 0; font-size: 17px; color: #FFFFFF;">You Are God’s Royal Heritage — Loved Beyond Measure!</h3>
+      <p id="bdd-scripture" style="margin: 0 0 10px 0; font-size: 12px; font-weight: 700; color: #38BDF8;">Psalm 127:3 • Mark 10:14</p>
+      <div id="bdd-audio-wrap" style="display: none; margin-bottom: 10px;">
         <audio id="bdd-audio" controls preload="none" style="width: 100%; height: 36px;"></audio>
       </div>
-
-      <p id="bdd-body" style="margin: 0; font-size: 14px; color: #E2E8F0; line-height: 1.65; white-space: pre-line;">
-        Dear children, hear the word of the Lord today: “Let the children know that I love them, saith the LORD.” You are precious to Big Daddy in heaven! When you play with your friends, mingle in love and kindness—never let anyone mangle your good manners or teach you bad habits.
-      </p>
-
-      <div class="parent-tip-box">
-        <strong>👨‍👩‍👧‍👦 Parent Play Encouragement:</strong>
-        <span id="bdd-parent-tip">
-          Parents, set aside 15 joyful minutes today to play Cartoon Soccer, Quote the Number, or Kingdom Scrabble with your children—they love it so much when you play alongside them!
-        </span>
+      <p id="bdd-body" style="margin: 0; font-size: 14px; color: #E2E8F0; line-height: 1.6; white-space: pre-line;">Dear children, hear the word of the Lord: “Let the children know that I love them, saith the LORD.” Mingle in kindness—never let anyone mangle your good manners!</p>
+      <div style="margin-top: 12px; padding: 10px; border-radius: 10px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); font-size: 12px; color: #D1FAE5;">
+        <strong>👨‍👩‍👧‍👦 Parent Play Tip:</strong> <span id="bdd-parent-tip">Parents, spend 15 joyful minutes playing Soccer, Quote the Number, or Kingdom Scrabble with your kids today!</span>
       </div>
+      <div id="bdd-admin-box" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(217,168,46,0.4);">
+        <strong style="font-size: 12px; color: #FACC15;">✍️ Admin: Publish to Big Daddy’s Desk</strong>
+        <form id="bdd-form">
+          <input id="bdd-in-title" class="inp" type="text" required placeholder="Broadcast Headline" />
+          <input id="bdd-in-scripture" class="inp" type="text" placeholder="Scripture Reference" />
+          <textarea id="bdd-in-body" class="inp" rows="3" required placeholder="Message of the Father's love..."></textarea>
+          <input id="bdd-in-parent" class="inp" type="text" placeholder="Parent Play Tip (optional)" />
+          <input id="bdd-in-audio" type="file" accept="audio/*" style="margin-top: 8px; font-size: 12px; color: #CBD5E1;" />
+          <button type="submit" id="bdd-submit" style="margin-top: 10px; padding: 10px 14px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; cursor: pointer;">Broadcast to Children</button>
+        </form>
+      </div>
+    </section>
 
-      <!-- Admin-Only Publisher Form (Auto-Unlocks for Pastor Irabor) -->
-      <div id="bdd-admin-box" style="display: none; margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(217,168,46,0.4);">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="openAmingleTab('soccer', this)">⚽ Soccer &amp; Quote</button>
+      <button type="button" class="tab-btn" onclick="openAmingleTab('scrabble', this)">🔤 Kingdom Scrabble</button>
+      <button type="button" class="tab-btn" onclick="openAmingleTab('library', this)">📚 Nested Library</button>
+      <button type="button" class="tab-btn" onclick="openAmingleTab('debaters', this)">🎙️ Wise Debaters</button>
+    </div>
+
+    <section id="panel-soccer" class="panel active card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0; font-size: 16px; color: #FACC15;">⚽ Cartoon Soccer &amp; Quote the Number</h3>
+        <span style="font-size: 12px; font-weight: 800; color: #34D399;">Goals: <span id="sc-goals">0</span> | Pts: <span id="sc-pts">0</span></span>
+      </div>
+      <div class="pitch">
+        <div style="font-size: 32px;">🥅 🧤 ⚽</div>
+        <p id="sc-msg" style="margin: 8px 0 0 0; font-size: 13px; font-weight: 700;">Pick a corner to kick and unlock a Number Challenge!</p>
+        <div class="kicks">
+          <button type="button" class="kick-btn" onclick="kickBall('Left')">⬅️ Left</button>
+          <button type="button" class="kick-btn" onclick="kickBall('Center')">⬆️ Center</button>
+          <button type="button" class="kick-btn" onclick="kickBall('Right')">➡️ Right</button>
+        </div>
+      </div>
+      <div id="quote-box" style="display: none; padding: 14px; border-radius: 12px; background: #050B1A; border: 1.5px solid #D9A82E;">
+        <div id="q-cat" style="font-size: 11px; font-weight: 800; color: #38BDF8; text-transform: uppercase;"></div>
+        <p id="q-text" style="margin: 6px 0; font-size: 14px; font-weight: 700;"></p>
+        <div id="q-opts"></div>
+        <p id="q-fb" style="margin: 8px 0 0 0; font-size: 12px; font-weight: 700;"></p>
+      </div>
+    </section>
+
+    <section id="panel-scrabble" class="panel card"><div id="scrabble-arena">Loading Kingdom Scrabble...</div></section>
+    <section id="panel-library" class="panel card"><div id="library-arena">Loading Children Library...</div></section>
+    <section id="panel-debaters" class="panel card"><div id="debaters-arena">Loading Wise Debaters...</div></section>
+  </main>
+  <script>
+    function openAmingleTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      document.getElementById('panel-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    var Q_LIST = [
+      { cat: 'Scripture Reference', q: 'Quote the Reference: “Let the little children come to Me, and do not forbid them...”', opts: ['Mark 10:14', 'Genesis 1:1', 'Psalm 150:6'], a: 0 },
+      { cat: 'SMMUS Salt Pillar', q: 'Which verse gives the “Salt” pillar of SMMUS (“Have salt in yourselves...”)?', opts: ['John 3:16', 'Mark 9:49–50', 'Exodus 20:12'], a: 1 },
+      { cat: 'CEAPS Modules', q: 'How many core modules make up CEAPS?', opts: ['3 Modules', '6 Modules', '12 Modules'], a: 1 },
+      { cat: 'House of God’s Creed', q: 'How many Articles are in the House of God’s Creed (30 Aug 2025)?', opts: ['10 Articles', '24 Articles', '34 Articles'], a: 2 },
+      { cat: 'Scripture Reference', q: 'Quote the Reference: “Children, obey your parents in the Lord, for this is right.”', opts: ['Ephesians 6:1', 'Revelation 22:21', 'Psalm 23:1'], a: 0 }
+    ];
+    var goals = 0, pts = 0, qi = 0;
+
+    function kickBall(zone) {
+      var zones = ['Left', 'Center', 'Right'];
+      var dive = zones[Math.floor(Math.random() * 3)];
+      var msg = document.getElementById('sc-msg');
+      if (zone !== dive) {
+        goals++;
+        document.getElementById('sc-goals').textContent = goals;
+        msg.textContent = '🎉 GOOOAAAL! Shot ' + zone + ' (Keeper dove ' + dive + ')!';
+      } else {
+        msg.textContent = '🧤 Saved in ' + zone + '! Answer the Number Challenge for bonus points!';
+      }
+      var item = Q_LIST[qi % Q_LIST.length];
+      qi++;
+      document.getElementById('q-cat').textContent = item.cat;
+      document.getElementById('q-text').textContent = item.q;
+      document.getElementById('q-fb').textContent = '';
+      document.getElementById('q-opts').innerHTML = item.opts.map(function (o, i) {
+        return '<button type="button" class="choice-btn" onclick="checkQ(' + i + ',' + item.a + ',this)">' + o + '</button>';
+      }).join('');
+      document.getElementById('quote-box').style.display = 'block';
+    }
+
+    function checkQ(pick, ans, btn) {
+      var fb = document.getElementById('q-fb');
+      if (pick === ans) {
+        pts += 10;
+        document.getElementById('sc-pts').textContent = pts;
+        btn.style.background = '#065F46';
+        fb.style.color = '#34D399';
+        fb.textContent = '✓ Correct! +10 Wisdom Points!';
+      } else {
+        btn.style.background = '#7F1D1D';
+        fb.style.color = '#FCA5A5';
+        fb.textContent = 'Try another reference number!';
+      }
+    }
+
+    (async function () {
+      var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+      var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+      if (!window.supabase) return;
+      var sb = window.supabase.createClient(url, key);
+
+      var res = await sb.from('big_daddy_desk').select('*').order('published_at', { ascending: false }).limit(1);
+      if (res.data && res.data.length > 0) {
+        var d = res.data[0];
+        document.getElementById('bdd-title').textContent = d.title;
+        document.getElementById('bdd-scripture').textContent = d.scripture_ref || '';
+        document.getElementById('bdd-body').textContent = d.body;
+        if (d.parent_tip) document.getElementById('bdd-parent-tip').textContent = d.parent_tip;
+        if (d.audio_url) {
+          document.getElementById('bdd-audio').src = d.audio_url;
+          document.getElementById('bdd-audio-wrap').style.display = 'block';
+        }
+      }
+
+      var auth = await sb.auth.getUser();
+      var user = auth.data && auth.data.user;
+      if (!user) return;
+      var prof = await sb.from('profiles').select('role').eq('id', user.id).single();
+      if (prof.data && prof.data.role === 'admin') document.getElementById('bdd-admin-box').style.display = 'block';
+
+      var form = document.getElementById('bdd-form');
+      if (form) {
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = document.getElementById('bdd-submit');
+          btn.disabled = true; btn.textContent = 'Broadcasting...';
+          try {
+            var audioUrl = null;
+            var fIn = document.getElementById('bdd-in-audio');
+            if (fIn.files && fIn.files[0]) {
+              var f = fIn.files[0];
+              var path = 'big-daddy-desk/' + Date.now() + '-' + f.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+              var up = await sb.storage.from('mingle-videos').upload(path, f);
+              if (up.error) throw up.error;
+              audioUrl = sb.storage.from('mingle-videos').getPublicUrl(path).data.publicUrl;
+            }
+            var ins = await sb.from('big_daddy_desk').insert({
+              title: document.getElementById('bdd-in-title').value.trim(),
+              scripture_ref: document.getElementById('bdd-in-scripture').value.trim(),
+              body: document.getElementById('bdd-in-body').value.trim(),
+              parent_tip: document.getElementById('bdd-in-parent').value.trim() || null,
+              audio_url: audioUrl,
+              author_id: user.id
+            });
+            if (ins.error) throw ins.error;
+            alert('Broadcast published!');
+            window.location.reload();
+          } catch (err) { alert(err.message); }
+          finally { btn.disabled = false; btn.textContent = 'Broadcast to Children'; }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
