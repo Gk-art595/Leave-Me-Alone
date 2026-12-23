@@ -185,6 +185,11 @@
       </p>
 
       <!-- Admin-Only Publisher Form (Auto-Unlocks Only for Admin Role) -->
+       <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+        <button type="button" onclick="shareMeatInSeason()" style="padding: 8px 14px; border-radius: 10px; border: 1.5px solid #D9A82E; background: rgba(217,168,46,0.16); color: #EAB308; font-size: 12px; font-weight: 800; cursor: pointer;">
+          📤 Share Meat In Season with Brethren
+        </button>
+      </div>
       <div id="mis-admin-publisher" style="display: none; margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(217, 168, 46, 0.4);">
         <h4 style="margin: 0 0 10px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #D9A82E;">
           ✍️ Admin: Publish New “Meat In Season”
@@ -1051,6 +1056,71 @@
       }
 
       loadMeatInSeason();
+    })();
+  </script>
+    <script>
+    function playMisChime() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach(function (freq, i) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function openMeatInSeasonAlert() {
+      var banner = document.getElementById('mis-live-alert');
+      if (banner) banner.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      var audio = document.getElementById('mis-audio');
+      if (audio && audio.src) { audio.play().catch(function () {}); }
+    }
+
+    function shareMeatInSeason() {
+      var title = document.getElementById('mis-title').textContent;
+      var scripture = document.getElementById('mis-scripture').textContent;
+      var body = document.getElementById('mis-body').textContent;
+      var appLink = 'https://' + 'gk-art595.github.io/Leave-Me-Alone/mingle-tingle.html';
+      var shareText = '📜 MEAT IN SEASON — Pastor’s Desk (MINGLE-TINGLE):\n"' + title + '" (' + scripture + ')\n\n' + body + '\n\nRead & listen here: ' + appLink;
+
+      if (navigator.share) {
+        navigator.share({ title: 'MINGLE-TINGLE — Meat In Season', text: shareText, url: appLink }).catch(function () {});
+      } else {
+        window.open('https://wa.me' + encodeURIComponent(shareText), '_blank');
+      }
+    }
+
+    (function () {
+      var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+      var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+      if (!window.supabase) return;
+      var sb = window.supabase.createClient(url, key);
+
+      sb.channel('meat-in-season-realtime')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'meat_in_season' }, function (payload) {
+          var row = payload.new;
+          if (!row) return;
+          document.getElementById('mis-title').textContent = row.title;
+          document.getElementById('mis-scripture').textContent = row.scripture_ref || '';
+          document.getElementById('mis-body').textContent = row.body;
+          if (row.audio_url) {
+            document.getElementById('mis-audio').src = row.audio_url;
+            document.getElementById('mis-audio-wrap').style.display = 'block';
+          }
+          document.getElementById('mis-alert-title').textContent = row.title;
+          document.getElementById('mis-live-alert').style.display = 'block';
+          playMisChime();
+        })
+        .subscribe();
     })();
   </script>
 </body>
