@@ -31,7 +31,6 @@
   </style>
 </head>
 <body>
-  <div class="strip">“Let the children know that I love them, saith the LORD” • CEAPS Kingdom Kids</div>
   <header>
     <div class="hdr-row">
       <div class="brand">
@@ -108,7 +107,34 @@
       </div>
     </section>
 
-    <section id="panel-scrabble" class="panel card"><div id="scrabble-arena">Loading Kingdom Scrabble...</div></section>
+    <section id="panel-scrabble" class="panel card"><div id="scrabble-arena">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <h3 style="margin: 0; font-size: 16px; color: #FACC15;">🔤 Built-In Kingdom Scrabble</h3>
+          <span style="font-size: 12px; font-weight: 800; color: #34D399;">Word Score: <span id="scrab-score">0</span></span>
+        </div>
+        <p style="margin: 0 0 12px 0; font-size: 12px; color: #CBD5E1;">
+          Tap letter tiles below to spell wholesome, faith-building, or everyday words! Parents &amp; kids can take turns building high-scoring words.
+        </p>
+
+        <!-- Active Word Tray -->
+        <div id="scrab-tray" style="min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 12px; background: #050B1A; border: 2px dashed #D9A82E; margin-bottom: 12px;">
+          <span style="font-size: 12px; color: #94A3B8;">Tap tiles below to build your word...</span>
+        </div>
+
+        <!-- 7-Tile Player Rack -->
+        <div id="scrab-rack" style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;"></div>
+
+        <!-- Action Buttons -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <button type="button" onclick="clearScrabbleTray()" style="padding: 10px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #050B1A; color: #E2E8F0; font-size: 12px; font-weight: 700; cursor: pointer;">↩️ Clear</button>
+          <button type="button" onclick="drawNewTiles()" style="padding: 10px 6px; border-radius: 10px; border: 1px solid #38BDF8; background: rgba(14,165,233,0.15); color: #38BDF8; font-size: 12px; font-weight: 700; cursor: pointer;">🔄 New Tiles</button>
+          <button type="button" onclick="submitScrabbleWord()" style="padding: 10px 6px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-size: 12px; font-weight: 800; cursor: pointer;">✓ Score Word</button>
+        </div>
+
+        <p id="scrab-msg" style="margin: 10px 0 0 0; font-size: 13px; font-weight: 700; text-align: center;"></p>
+        <div id="scrab-history" style="margin-top: 10px; font-size: 12px; color: #CBD5E1;"></div>
+      </div>
+</section>
     <section id="panel-library" class="panel card"><div id="library-arena">Loading Children Library...</div></section>
     <section id="panel-debaters" class="panel card"><div id="debaters-arena">Loading Wise Debaters...</div></section>
   </main>
@@ -222,6 +248,81 @@
           finally { btn.disabled = false; btn.textContent = 'Broadcast to Children'; }
         });
       }
+    })();
+  </script>
+    <script>
+    (function () {
+      var TILE_SCORES = { A:1, B:3, C:3, D:2, E:1, F:4, G:2, H:4, I:1, J:8, K:5, L:1, M:3, N:1, O:1, P:3, Q:10, R:1, S:1, T:1, U:1, V:4, W:4, X:8, Y:4, Z:10 };
+      var KINGDOM_BONUS = ['LOVE','FAITH','GRACE','PEACE','TRUTH','LIGHT','SALT','JOY','HOPE','PRAY','KING','LORD','WORD','WISE','GOOD','PURE','FREE','LIFE','SEED','HEART','JESUS','CHRIST','BIBLE','CREED','AMEN'];
+      var VOWELS = 'AAAEEEIIIOOOUU';
+      var CONSONANTS = 'BBCCDDDFFGGHHJKLLLLMMNNNNPPQRRRRSSSSSTTTTTVWXYZ';
+      var rack = [], tray = [], totalScrabScore = 0, playedWords = [];
+
+      window.drawNewTiles = function () {
+        rack = []; tray = [];
+        for (var i = 0; i < 3; i++) rack.push(VOWELS[Math.floor(Math.random() * VOWELS.length)]);
+        for (var j = 0; j < 4; j++) rack.push(CONSONANTS[Math.floor(Math.random() * CONSONANTS.length)]);
+        rack.sort(function () { return Math.random() - 0.5; });
+        renderScrabble();
+      };
+
+      window.pickScrabbleTile = function (idx) {
+        if (rack[idx] === null) return;
+        tray.push({ letter: rack[idx], fromIdx: idx });
+        rack[idx] = null;
+        renderScrabble();
+      };
+
+      window.clearScrabbleTray = function () {
+        tray.forEach(function (t) { rack[t.fromIdx] = t.letter; });
+        tray = [];
+        renderScrabble();
+      };
+
+      window.submitScrabbleWord = function () {
+        var msg = document.getElementById('scrab-msg');
+        if (tray.length < 2) {
+          msg.style.color = '#FCA5A5';
+          msg.textContent = 'Spell a word with at least 2 letters!';
+          return;
+        }
+        var word = tray.map(function (t) { return t.letter; }).join('');
+        var pts = 0;
+        tray.forEach(function (t) { pts += (TILE_SCORES[t.letter] || 1); });
+        var isBonus = KINGDOM_BONUS.indexOf(word) !== -1;
+        if (isBonus) pts *= 2;
+
+        totalScrabScore += pts;
+        document.getElementById('scrab-score').textContent = totalScrabScore;
+        playedWords.unshift(word + ' (+' + pts + (isBonus ? ' 🌟 Kingdom 2x!' : '') + ')');
+        document.getElementById('scrab-history').innerHTML = '<strong>Words Built:</strong> ' + playedWords.slice(0, 6).join(' • ');
+
+        msg.style.color = '#34D399';
+        msg.textContent = isBonus
+          ? '🌟 KINGDOM WORD BONUS! "' + word + '" earned DOUBLE points (+' + pts + ')!'
+          : '✓ Great spelling! "' + word + '" earned +' + pts + ' points!';
+
+        drawNewTiles();
+      };
+
+      function renderScrabble() {
+        var trayEl = document.getElementById('scrab-tray');
+        var rackEl = document.getElementById('scrab-rack');
+        if (!trayEl || !rackEl) return;
+
+        trayEl.innerHTML = tray.length === 0
+          ? '<span style="font-size: 12px; color: #94A3B8;">Tap tiles below to build your word...</span>'
+          : tray.map(function (t) {
+              return '<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:42px;border-radius:8px;background:#D9A82E;color:#050B1A;font-weight:900;font-size:17px;">' + t.letter + '<sub style="font-size:9px;margin-left:1px;">' + TILE_SCORES[t.letter] + '</sub></span>';
+            }).join('');
+
+        rackEl.innerHTML = rack.map(function (ltr, i) {
+          if (ltr === null) return '<span style="width:40px;height:44px;border-radius:8px;border:1px dashed rgba(255,255,255,0.15);"></span>';
+          return '<button type="button" onclick="pickScrabbleTile(' + i + ')" style="width:40px;height:44px;border-radius:8px;border:1.5px solid #FACC15;background:#050B1A;color:#FFFFFF;font-weight:900;font-size:17px;cursor:pointer;">' + ltr + '<sub style="font-size:9px;color:#FACC15;margin-left:1px;">' + TILE_SCORES[ltr] + '</sub></button>';
+        }).join('');
+      }
+
+      drawNewTiles();
     })();
   </script>
 </body>
