@@ -1,0 +1,25 @@
+{
+  "name": "MINGLE-TINGLE | Veritable Connect & News",
+  "short_name": "MINGLE TINGLE",
+  "description": "Veritable connect, veritable news — Leave Me Alone Movement & United Church International.",
+  "start_url": "./mingle-tingle.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050B1A",
+  "theme_color": "#D9A82E",
+  "icons": [
+    {
+      "src": "logo.png.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
