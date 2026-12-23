@@ -137,7 +137,61 @@
         <input type="file" id="postVideo" accept="video/*" />
         <button id="submitPostBtn" class="btn btn-gold" style="width:100%; padding:12px; font-size:13px;" onclick="submitPost()">Submit to Truth &amp; Moderation Queue</button>
       </div>
+          <!-- MEAT IN SEASON: Pastor's Desk (Short Audio + Matching Text) -->
+    <section id="meat-in-season-desk" style="margin: 16px 0 22px 0; padding: 18px; border-radius: 16px; border: 1.5px solid rgba(217, 168, 46, 0.55); background: rgba(9, 21, 51, 0.92); color: #F8FAFC; box-shadow: 0 10px 25px rgba(0,0,0,0.25);">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(217, 168, 46, 0.3); padding-bottom: 10px; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="padding: 3px 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; background: #D9A82E; color: #050B1A; border-radius: 6px;">
+            Pastor's Desk
+          </span>
+          <h2 style="margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #D9A82E;">
+            Meat In Season
+          </h2>
+        </div>
+        <span id="mis-date" style="font-size: 11px; color: #94A3B8;">Word of Encouragement</span>
+      </div>
 
+      <h3 id="mis-title" style="margin: 0 0 6px 0; font-size: 18px; font-weight: 700; color: #FFFFFF; line-height: 1.35;">
+        Stand Fast in Christ Our Advocate
+      </h3>
+      <p id="mis-scripture" style="margin: 0 0 12px 0; font-size: 12px; font-weight: 600; color: #EAB308;">
+        Matthew 24:45 • Galatians 5:1
+      </p>
+
+      <!-- Short Audio Player (displays automatically when audio is attached) -->
+      <div id="mis-audio-wrap" style="display: none; margin-bottom: 12px; padding: 10px; border-radius: 12px; background: rgba(5, 11, 26, 0.85); border: 1px solid rgba(255, 255, 255, 0.1);">
+        <span style="display: block; font-size: 11px; font-weight: 700; color: #D9A82E; margin-bottom: 6px;">🎙️ Listen to Pastor’s Short Audio Charge:</span>
+        <audio id="mis-audio" controls preload="none" style="width: 100%; height: 36px;"></audio>
+      </div>
+
+      <!-- Matching Readable Text -->
+      <p id="mis-body" style="margin: 0; font-size: 14px; color: #E2E8F0; line-height: 1.65; white-space: pre-line;">
+        Beloved, walk in the Spirit today. Verify every report, guard your heart in righteousness, and remember: poverty, sickness, and oppression have no legal hold over Christ's redeemed heritage.
+      </p>
+
+      <!-- Admin-Only Publisher Form (Auto-Unlocks Only for Admin Role) -->
+      <div id="mis-admin-publisher" style="display: none; margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(217, 168, 46, 0.4);">
+        <h4 style="margin: 0 0 10px 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #D9A82E;">
+          ✍️ Admin: Publish New “Meat In Season”
+        </h4>
+        <form id="mis-form" style="display: grid; gap: 10px; font-size: 13px;">
+          <input id="mis-input-title" type="text" required placeholder="Headline (e.g., Fear Only God in Every Transit)"
+                 style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #050B1A; border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF;" />
+          <input id="mis-input-scripture" type="text" placeholder="Scripture Reference (e.g., Matthew 24:45; Isaiah 41:10)"
+                 style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #050B1A; border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF;" />
+          <textarea id="mis-input-body" rows="4" required placeholder="Matching full text of encouragement..."
+                    style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #050B1A; border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF;"></textarea>
+          <div>
+            <label style="display: block; font-size: 12px; color: #CBD5E1; margin-bottom: 4px;">Attach Short iPhone Audio (.m4a / .mp3 — optional):</label>
+            <input id="mis-input-audio" type="file" accept="audio/*" style="width: 100%; font-size: 12px; color: #CBD5E1;" />
+          </div>
+          <button type="submit" id="mis-submit-btn"
+                  style="padding: 10px 14px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; cursor: pointer;">
+            Publish to Pastor's Desk
+          </button>
+        </form>
+      </div>
+    </section>
       <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0;">
         <h2 style="font-size:16px; font-weight:800;">Verified Video &amp; News Feed</h2>
         <select id="categoryFilter" style="width:auto; margin:0; padding:6px 10px; font-size:12px;" onchange="loadPosts()">
@@ -899,5 +953,90 @@
     });
   }
 </script>
+    <script>
+    (function () {
+      const SUPABASE_URL = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+      const sb = window.supabaseClient || (window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
+      if (!sb) return;
+
+      async function loadMeatInSeason() {
+        const { data: rows } = await sb
+          .from('meat_in_season')
+          .select('*')
+          .order('published_at', { ascending: false })
+          .limit(1);
+
+        if (rows && rows.length > 0) {
+          const item = rows[0];
+          document.getElementById('mis-title').textContent = item.title;
+          document.getElementById('mis-scripture').textContent = item.scripture_ref || '';
+          document.getElementById('mis-body').textContent = item.body;
+          document.getElementById('mis-date').textContent = new Date(item.published_at).toLocaleDateString('en-GB', {
+            day: 'numeric', month: 'short', year: 'numeric'
+          });
+          if (item.audio_url) {
+            document.getElementById('mis-audio').src = item.audio_url;
+            document.getElementById('mis-audio-wrap').style.display = 'block';
+          }
+        }
+
+        const { data: { user } } = await sb.auth.getUser();
+        if (!user) return;
+
+        const { data: profile } = await sb
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .single();
+
+        if (profile && profile.role === 'admin') {
+          document.getElementById('mis-admin-publisher').style.display = 'block';
+        }
+
+        const form = document.getElementById('mis-form');
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('mis-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Publishing...';
+
+            try {
+              let audioUrl = null;
+              const fileInput = document.getElementById('mis-input-audio');
+              if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const path = `pastor-desk/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                const { error: upErr } = await sb.storage.from('mingle-videos').upload(path, file);
+                if (upErr) throw upErr;
+                const { data: pub } = sb.storage.from('mingle-videos').getPublicUrl(path);
+                audioUrl = pub.publicUrl;
+              }
+
+              const { error: insErr } = await sb.from('meat_in_season').insert({
+                title: document.getElementById('mis-input-title').value.trim(),
+                scripture_ref: document.getElementById('mis-input-scripture').value.trim(),
+                body: document.getElementById('mis-input-body').value.trim(),
+                audio_url: audioUrl,
+                author_id: user.id
+              });
+              if (insErr) throw insErr;
+
+              alert('Meat In Season published live!');
+              window.location.reload();
+            } catch (err) {
+              alert('Error publishing: ' + err.message);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = "Publish to Pastor's Desk";
+            }
+          });
+        }
+      }
+
+      loadMeatInSeason();
+    })();
+  </script>
 </body>
 </html>
