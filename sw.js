@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mingle-tingle-v1';
+const CACHE_NAME = 'mingle-tingle-v2';
 const CORE_ASSETS = [
   './mingle-tingle.html',
   './index.html',
@@ -27,7 +27,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // Network-first for HTML & live Supabase data, fallback to cache offline
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -37,6 +36,10 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+          return cached || caches.match('./mingle-tingle.html');
+        })
+      )
   );
 });
