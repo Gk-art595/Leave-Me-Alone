@@ -29,6 +29,10 @@
     .choice-btn { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #050B1A; color: #FFFFFF; font-size: 13px; cursor: pointer; }
     .inp { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #050B1A; color: #FFFFFF; font-size: 13px; margin-top: 8px; }
   </style>
+    <link rel="manifest" href="amingle-manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AMINGLE" />
 </head>
 <body>
   <header>
@@ -438,6 +442,13 @@
 
       drawNewTiles();
     })();
+  </script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
