@@ -66,8 +66,13 @@
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #D9A82E, #10B981); transition: width 0.35s; }
   </style>
   <link rel="manifest" href="manifest.json" />
-    <script>
-    document.write('<scr' + 'ipt src="https://' + 'https://onesignal.com" defer></scr' + 'ipt>');
+      <script>
+    (function () {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    })();
   </script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
