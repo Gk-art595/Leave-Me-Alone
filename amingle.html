@@ -73,6 +73,7 @@
       </div>
       <div style="display: flex; gap: 6px;">
         <a href="index.html" class="pill">← Site</a>
+        <button type="button" class="btn btn-outline" onclick="enableKingdomPush()">🔔 Alerts</button>
         <a href="mingle-tingle.html" class="pill">Mingle-Tingle</a>
       </div>
     </div>
@@ -562,6 +563,22 @@
         })
         .subscribe();
     })();
+  </script>
+    <script>
+    function enableKingdomPush() {
+      if (window.OneSignalDeferred) {
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            await OneSignal.Notifications.requestPermission();
+            alert('🔔 Lock-screen alerts enabled! You will now hear Big Daddy’s Desk broadcasts even when your phone is locked.');
+          } catch (err) {
+            alert('To enable lock-screen alerts on iPhone: tap Share → Add to Home Screen first, open AMINGLE from your Home Screen icon, then tap 🔔 Alerts.');
+          }
+        });
+      } else {
+        alert('Alert system is still loading—wait 2 seconds and tap 🔔 Alerts again.');
+      }
+    }
   </script>
 </body>
 </html>
