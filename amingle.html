@@ -33,8 +33,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AMINGLE" />
-    <script>
-    document.write('<scr' + 'ipt src="https://' + 'https://onesignal.com" defer></scr' + 'ipt>');
+  <script>
+    (function () {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    })();
   </script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
