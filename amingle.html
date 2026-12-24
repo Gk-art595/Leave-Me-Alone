@@ -33,6 +33,28 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AMINGLE" />
+    <script>
+    document.write('<scr' + 'ipt src="https://' + 'https://onesignal.com" defer></scr' + 'ipt>');
+  </script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "7e2b0e34-a8ee-4262-b379-1d6a62e70f90",
+        serviceWorkerParam: { scope: "/Leave-Me-Alone/" },
+        serviceWorkerPath: "Leave-Me-Alone/OneSignalSDKWorker.js",
+        notifyButton: {
+          enable: true,
+          size: "medium",
+          position: "bottom-right",
+          colors: {
+            "circle.background": "#D9A82E",
+            "circle.foreground": "#050B1A"
+          }
+        }
+      });
+    });
+  </script>
 </head>
 <body>
   <header>
