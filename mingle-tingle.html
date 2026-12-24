@@ -66,6 +66,28 @@
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #D9A82E, #10B981); transition: width 0.35s; }
   </style>
   <link rel="manifest" href="manifest.json" />
+    <script>
+    document.write('<scr' + 'ipt src="https://' + 'https://onesignal.com" defer></scr' + 'ipt>');
+  </script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "7e2b0e34-a8ee-4262-b379-1d6a62e70f90",
+        serviceWorkerParam: { scope: "/Leave-Me-Alone/" },
+        serviceWorkerPath: "Leave-Me-Alone/OneSignalSDKWorker.js",
+        notifyButton: {
+          enable: true,
+          size: "medium",
+          position: "bottom-right",
+          colors: {
+            "circle.background": "#D9A82E",
+            "circle.foreground": "#050B1A"
+          }
+        }
+      });
+    });
+  </script>
 </head>
 <body>
   <header class="topbar">
