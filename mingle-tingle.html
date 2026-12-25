@@ -1150,19 +1150,26 @@
         .subscribe();
     })();
   </script>
-    <script>
-    function enableKingdomPush() {
-      if (window.OneSignalDeferred) {
-        window.OneSignalDeferred.push(async function (OneSignal) {
-          try {
-            await OneSignal.Notifications.requestPermission();
-            alert('🔔 Lock-screen alerts enabled! You will now hear Big Daddy’s Desk broadcasts even when your phone is locked.');
-          } catch (err) {
-            alert('To enable lock-screen alerts on iPhone: tap Share → Add to Home Screen first, open AMINGLE from your Home Screen icon, then tap 🔔 Alerts.');
+      <script>
+    async function enableKingdomPush() {
+      if (!('Notification' in window)) {
+        alert('On iPhone: tap Share → Add to Home Screen first, open this app from your Home Screen icon, and then tap 🔔 Alerts.');
+        return;
+      }
+      try {
+        var perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          if (window.OneSignalDeferred) {
+            window.OneSignalDeferred.push(function (OneSignal) {
+              OneSignal.User.PushSubscription.optIn();
+            });
           }
-        });
-      } else {
-        alert('Alert system is still loading—wait 2 seconds and tap 🔔 Alerts again.');
+          alert('🔔 Lock-screen alerts are now ON! You will hear notifications even when your phone is locked.');
+        } else {
+          alert('Notifications were blocked. Open iPhone Settings → Notifications → AMINGLE / MINGLE-TINGLE to turn them on.');
+        }
+      } catch (e) {
+        alert('Tap Share → Add to Home Screen first, open from your Home Screen icon, then tap 🔔 Alerts.');
       }
     }
   </script>
