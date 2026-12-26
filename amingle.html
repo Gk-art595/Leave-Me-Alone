@@ -600,18 +600,22 @@
       }
     }
   </script>
-    <script>
-    async function adminLoginAmingle() {
-      var email = prompt('Enter Admin Email:');
-      if (!email) return;
-      var password = prompt('Enter Admin Password:');
-      if (!password) return;
+   <script>
+    async function submitMaskedAdminLogin(e) {
+      e.preventDefault();
+      var btn = document.getElementById('bdd-login-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      var email = document.getElementById('bdd-login-email').value.trim();
+      var password = document.getElementById('bdd-login-pass').value;
       var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
       var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
       var sb = window.supabase.createClient(url, key);
-      var res = await sb.auth.signInWithPassword({ email: email.trim(), password: password });
+      var res = await sb.auth.signInWithPassword({ email: email, password: password });
       if (res.error) {
         alert('Sign in failed: ' + res.error.message);
+        btn.disabled = false;
+        btn.textContent = 'Unlock Big Daddy’s Desk';
       } else {
         window.location.reload();
       }
