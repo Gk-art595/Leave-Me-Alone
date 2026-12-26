@@ -118,12 +118,20 @@
           📤 Share Big Daddy’s Word with Friends
         </button>
       </div>
-       <div id="bdd-admin-login-bar" style="margin-top: 10px; text-align: right;">
-        <button type="button" onclick="adminLoginAmingle()" style="background: none; border: none; color: #94A3B8; font-size: 11px; text-decoration: underline; cursor: pointer;">
+             <div id="bdd-admin-login-bar" style="margin-top: 10px; text-align: right;">
+        <button type="button" onclick="var f=document.getElementById('bdd-masked-login'); f.style.display=f.style.display==='none'?'block':'none';"
+                style="background: none; border: none; color: #94A3B8; font-size: 11px; text-decoration: underline; cursor: pointer;">
           🔐 Pastor / Admin Sign In
         </button>
+        <form id="bdd-masked-login" onsubmit="submitMaskedAdminLogin(event)" style="display: none; margin-top: 10px; text-align: left; padding: 12px; border-radius: 12px; background: #050B1A; border: 1px solid rgba(217,168,46,0.4);">
+          <input id="bdd-login-email" class="inp" type="email" required autocomplete="email" placeholder="Admin Email" style="margin-top: 0;" />
+          <input id="bdd-login-pass" class="inp" type="password" required autocomplete="current-password" placeholder="Admin Password (masked)" />
+          <button type="submit" id="bdd-login-btn" style="margin-top: 10px; width: 100%; padding: 9px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; cursor: pointer;">
+            Unlock Big Daddy’s Desk
+          </button>
+        </form>
       </div>
-      <div id="bdd-admin-box" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(217,168,46,0.4);">
+     <div id="bdd-admin-box" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(217,168,46,0.4);">
         <strong style="font-size: 12px; color: #FACC15;">✍️ Admin: Publish to Big Daddy’s Desk</strong>
         <form id="bdd-form">
           <input id="bdd-in-title" class="inp" type="text" required placeholder="Broadcast Headline" />
