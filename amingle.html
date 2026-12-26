@@ -91,6 +91,9 @@
         <button type="button" onclick="shareBigDaddyWord()" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #050B1A; background: transparent; color: #050B1A; font-size: 11px; font-weight: 800; cursor: pointer;">
           📤 Share
         </button>
+        <button type="button" onclick="document.getElementById('bdd-live-alert').style.display='none'" style="padding: 6px 8px; border-radius: 8px; border: none; background: rgba(5,11,26,0.2); color: #050B1A; font-size: 11px; font-weight: 900; cursor: pointer;">
+          ✕
+        </button>
       </div>
     </div>
   </div>
@@ -620,6 +623,23 @@
         window.location.reload();
       }
     }
+  </script>
+    <script>
+    (function () {
+      function unlockAudioOnce() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            var ctx = new Ctx();
+            if (ctx.state === 'suspended') ctx.resume();
+          }
+        } catch (e) {}
+        document.removeEventListener('touchstart', unlockAudioOnce);
+        document.removeEventListener('click', unlockAudioOnce);
+      }
+      document.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+      document.addEventListener('click', unlockAudioOnce);
+    })();
   </script>
 </body>
 </html>
