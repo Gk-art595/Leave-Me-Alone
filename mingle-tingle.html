@@ -1173,5 +1173,29 @@
       }
     }
   </script>
+    <script>
+    (function () {
+      function upgradeFeedVideos() {
+        var feed = document.getElementById('tab-feed') || document.body;
+        feed.querySelectorAll('audio').forEach(function (aud) {
+          // Keep Pastor's Desk audio player as audio; upgrade post videos
+          if (aud.id === 'mis-audio') return;
+          var src = aud.currentSrc || aud.src || '';
+          if (/\.(mp3|m4a|wav|ogg)(\?|$)/i.test(src)) return;
+
+          var vid = document.createElement('video');
+          vid.src = src;
+          vid.controls = true;
+          vid.setAttribute('playsinline', '');
+          vid.setAttribute('webkit-playsinline', '');
+          vid.preload = 'metadata';
+          vid.style.cssText = 'width:100%; max-height:420px; border-radius:12px; background:#000; margin:10px 0;';
+          aud.parentNode.replaceChild(vid, aud);
+        });
+      }
+
+      setInterval(upgradeFeedVideos, 1500);
+    })();
+  </script>
 </body>
 </html>
