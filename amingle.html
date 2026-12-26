@@ -118,6 +118,11 @@
           📤 Share Big Daddy’s Word with Friends
         </button>
       </div>
+       <div id="bdd-admin-login-bar" style="margin-top: 10px; text-align: right;">
+        <button type="button" onclick="adminLoginAmingle()" style="background: none; border: none; color: #94A3B8; font-size: 11px; text-decoration: underline; cursor: pointer;">
+          🔐 Pastor / Admin Sign In
+        </button>
+      </div>
       <div id="bdd-admin-box" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(217,168,46,0.4);">
         <strong style="font-size: 12px; color: #FACC15;">✍️ Admin: Publish to Big Daddy’s Desk</strong>
         <form id="bdd-form">
@@ -584,6 +589,23 @@
         }
       } catch (e) {
         alert('Tap Share → Add to Home Screen first, open from your Home Screen icon, then tap 🔔 Alerts.');
+      }
+    }
+  </script>
+    <script>
+    async function adminLoginAmingle() {
+      var email = prompt('Enter Admin Email:');
+      if (!email) return;
+      var password = prompt('Enter Admin Password:');
+      if (!password) return;
+      var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+      var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+      var sb = window.supabase.createClient(url, key);
+      var res = await sb.auth.signInWithPassword({ email: email.trim(), password: password });
+      if (res.error) {
+        alert('Sign in failed: ' + res.error.message);
+      } else {
+        window.location.reload();
       }
     }
   </script>
