@@ -831,6 +831,14 @@
         </div>
       </div>
     </div>
+            <!-- Dynamic Auto-Rotating Teachings Spotlight (Pulls Priority + Daily Rotated Messages) -->
+        <div id="dynamic-teachings-spotlight" style="display: grid; gap: 16px; margin-top: 20px;"></div>
+
+        <div style="margin-top: 22px; text-align: center;">
+          <a href="teachings.html" style="display: inline-block; padding: 13px 22px; border-radius: 12px; background: #050B1A; color: #D9A82E; border: 2px solid #D9A82E; font-size: 13px; font-weight: 800; text-decoration: none; letter-spacing: 0.03em;">
+            📚 Explore Full Teachings Library &amp; Archives →
+          </a>
+        </div>
   </section>
 
   <!-- CONSULTANCY TRIAGE & FINANCIALBOARDMENT -->
@@ -1013,6 +1021,63 @@
           }
         }
       });
+    })();
+  </script>
+    <script>
+    (function () {
+      function runSpotlightRotator() {
+        if (!window.supabase) {
+          var s = document.createElement('script');
+          s.src = 'https://cdn.' + 'jsdelivr' + '.net/npm/@supabase/supabase-js@2';
+          s.onload = fetchAndRotateTeachings;
+          document.head.appendChild(s);
+        } else {
+          fetchAndRotateTeachings();
+        }
+      }
+
+      async function fetchAndRotateTeachings() {
+        var mount = document.getElementById('dynamic-teachings-spotlight');
+        if (!mount || !window.supabase) return;
+
+        var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+        var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+        var sb = window.supabase.createClient(url, key);
+
+        var res = await sb.from('teachings').select('*').order('created_at', { ascending: false });
+        if (!res.data || res.data.length === 0) return;
+
+        var priority = res.data.filter(function (t) { return t.is_priority; });
+        var regular = res.data.filter(function (t) { return !t.is_priority; });
+
+        // Deterministic daily rotation so every regular teaching gets featured fairly
+        var daySeed = Math.floor(Date.now() / 86400000);
+        var rotated = [];
+        if (regular.length > 0) {
+          for (var i = 0; i < Math.min(2, regular.length); i++) {
+            rotated.push(regular[(daySeed + i) % regular.length]);
+          }
+        }
+
+        // Show up to 3 spotlight cards total (Priority first + Daily Rotated)
+        var spotlight = priority.slice(0, 2).concat(rotated).slice(0, 3);
+
+        mount.innerHTML = spotlight.map(function (t) {
+          return '<article style="background: #FFFFFF; border: 1.5px solid rgba(5,11,26,0.12); border-radius: 16px; padding: 18px; box-shadow: 0 6px 18px rgba(5,11,26,0.06);">' +
+            '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 6px;">' +
+              '<span style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #B91C1C;">' +
+                (t.is_priority ? '📌 PRIORITY CHARGE • ' : '🔄 FEATURED WORD • ') + t.category +
+              '</span>' +
+              '<span style="font-size: 11px; font-weight: 700; color: #64748B;">' + t.teaching_date + '</span>' +
+            '</div>' +
+            '<h4 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 800; color: #050B1A; line-height: 1.35;">' + t.title + '</h4>' +
+            '<p style="margin: 0 0 12px 0; font-size: 13px; color: #334155; line-height: 1.55;">' + t.summary + '</p>' +
+            '<a href="teachings.html" style="display: inline-block; padding: 9px 14px; border-radius: 8px; background: #050B1A; color: #FFFFFF; font-size: 11px; font-weight: 800; text-decoration: none; letter-spacing: 0.04em;">READ FULL TEACHING →</a>' +
+          '</article>';
+        }).join('');
+      }
+
+      window.addEventListener('load', runSpotlightRotator);
     })();
   </script>
 </body>
