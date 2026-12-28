@@ -143,6 +143,36 @@
       await sb.from('teachings').update({ is_priority: !currentVal }).eq('id', id);
       loadTeachingsArchive();
     }
+    
+    async function editTeachingItem(idx) {
+      var t = ALL_TEACHINGS[idx];
+      var sb = getSb();
+      if (!t || !sb) return;
+      var newTitle = prompt('Edit Title:', t.title);
+      if (newTitle === null) return;
+      var newSummary = prompt('Edit Short Summary:', t.summary);
+      if (newSummary === null) return;
+      var newBody = prompt('Edit Full Teaching Body:', t.full_body);
+      if (newBody === null) return;
+
+      var res = await sb.from('teachings').update({
+        title: newTitle.trim() || t.title,
+        summary: newSummary.trim() || t.summary,
+        full_body: newBody.trim() || t.full_body
+      }).eq('id', t.id);
+
+      if (res.error) alert(res.error.message);
+      else loadTeachingsArchive();
+    }
+
+    async function deleteTeachingItem(id) {
+      if (!confirm('Delete this teaching permanently from the archive?')) return;
+      var sb = getSb();
+      if (!sb) return;
+      var res = await sb.from('teachings').delete().eq('id', id);
+      if (res.error) alert(res.error.message);
+      else loadTeachingsArchive();
+    }
 
     function renderTeachingsList() {
       var q = (document.getElementById('t-search').value || '').toLowerCase().trim();
@@ -165,7 +195,11 @@
             '<span style="font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(217,168,46,0.18); color:#FACC15;">' +
               (t.is_priority ? '📌 PRIORITY • ' : '') + t.category + ' • ' + t.teaching_date +
             '</span>' +
-            (IS_T_ADMIN ? '<button type="button" onclick="togglePriority(\'' + t.id + '\',' + t.is_priority + ')" style="background:none; border:1px solid #D9A82E; color:#FACC15; border-radius:6px; font-size:10px; padding:2px 7px; cursor:pointer;">' + (t.is_priority ? 'Unpin Priority' : '📌 Pin Priority') + '</button>' : '') +
+               (IS_T_ADMIN ? '<div style="display:flex; gap:5px;">' +
+              '<button type="button" onclick="togglePriority(\'' + t.id + '\',' + t.is_priority + ')" style="background:none; border:1px solid #D9A82E; color:#FACC15; border-radius:6px; font-size:10px; padding:2px 7px; cursor:pointer;">' + (t.is_priority ? 'Unpin' : '📌 Pin') + '</button>' +
+              '<button type="button" onclick="editTeachingItem(' + origIdx + ')" style="background:none; border:1px solid #38BDF8; color:#38BDF8; border-radius:6px; font-size:10px; padding:2px 7px; cursor:pointer;">✏️ Edit</button>' +
+              '<button type="button" onclick="deleteTeachingItem(\'' + t.id + '\')" style="background:none; border:1px solid #F87171; color:#F87171; border-radius:6px; font-size:10px; padding:2px 7px; cursor:pointer;">🗑️ Del</button>' +
+            '</div>' : '') +
           '</div>' +
           '<h3 style="margin:0 0 6px 0; font-size:18px; color:#FFFFFF; line-height:1.35;">' + t.title + '</h3>' +
           (t.scripture_ref ? '<p style="margin:0 0 8px 0; font-size:12px; font-weight:700; color:#38BDF8;">' + t.scripture_ref + '</p>' : '') +
