@@ -425,8 +425,8 @@
               author_id: user.id
             });
             if (ins.error) throw ins.error;
-            alert('Broadcast published!');
-            window.location.reload();
+                document.getElementById('bdd-form').reset();
+            
           } catch (err) { alert(err.message); }
           finally { btn.disabled = false; btn.textContent = 'Broadcast to Children'; }
         });
