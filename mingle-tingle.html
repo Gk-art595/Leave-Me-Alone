@@ -1072,9 +1072,8 @@
                 author_id: user.id
               });
               if (insErr) throw insErr;
+              document.getElementById('mis-form').reset();
 
-              alert('Meat In Season published live!');
-              window.location.reload();
             } catch (err) {
               alert('Error publishing: ' + err.message);
             } finally {
