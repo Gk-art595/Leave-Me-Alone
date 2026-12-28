@@ -144,25 +144,25 @@
       loadTeachingsArchive();
     }
     
-    async function editTeachingItem(idx) {
+    var EDITING_TEACHING_ID = null;
+
+    function editTeachingItem(idx) {
       var t = ALL_TEACHINGS[idx];
-      var sb = getSb();
-      if (!t || !sb) return;
-      var newTitle = prompt('Edit Title:', t.title);
-      if (newTitle === null) return;
-      var newSummary = prompt('Edit Short Summary:', t.summary);
-      if (newSummary === null) return;
-      var newBody = prompt('Edit Full Teaching Body:', t.full_body);
-      if (newBody === null) return;
+      if (!t) return;
+      EDITING_TEACHING_ID = t.id;
+      document.getElementById('tp-title').value = t.title;
+      document.getElementById('tp-date').value = t.teaching_date;
+      document.getElementById('tp-cat').value = t.category;
+      document.getElementById('tp-ref').value = t.scripture_ref || '';
+      document.getElementById('tp-sum').value = t.summary;
+      document.getElementById('tp-body').value = t.full_body;
+      document.getElementById('tp-prio').checked = !!t.is_priority;
 
-      var res = await sb.from('teachings').update({
-        title: newTitle.trim() || t.title,
-        summary: newSummary.trim() || t.summary,
-        full_body: newBody.trim() || t.full_body
-      }).eq('id', t.id);
-
-      if (res.error) alert(res.error.message);
-      else loadTeachingsArchive();
+      var btn = document.getElementById('tp-btn');
+      btn.textContent = '💾 Save Edited Teaching';
+      var pubBox = document.getElementById('t-admin-pub');
+      pubBox.style.display = 'block';
+      pubBox.scrollIntoView({ behavior: 'smooth' });
     }
 
     async function deleteTeachingItem(id) {
@@ -245,13 +245,15 @@
       if (res.error) alert(res.error.message);
       else loadTeachingsArchive();
     }
-
+    
     async function publishNewTeaching(e) {
       e.preventDefault();
       var sb = getSb();
       var btn = document.getElementById('tp-btn');
-      btn.disabled = true; btn.textContent = 'Publishing...';
-      var ins = await sb.from('teachings').insert({
+      btn.disabled = true;
+      btn.textContent = EDITING_TEACHING_ID ? 'Saving Changes...' : 'Publishing...';
+
+      var payload = {
         title: document.getElementById('tp-title').value.trim(),
         teaching_date: document.getElementById('tp-date').value.trim(),
         category: document.getElementById('tp-cat').value,
@@ -259,10 +261,18 @@
         summary: document.getElementById('tp-sum').value.trim(),
         full_body: document.getElementById('tp-body').value.trim(),
         is_priority: document.getElementById('tp-prio').checked
-      });
-      btn.disabled = false; btn.textContent = 'Publish to Archive';
-      if (ins.error) alert(ins.error.message);
-      else {
+      };
+
+      var res = EDITING_TEACHING_ID
+        ? await sb.from('teachings').update(payload).eq('id', EDITING_TEACHING_ID)
+        : await sb.from('teachings').insert(payload);
+
+      btn.disabled = false;
+      btn.textContent = 'Publish to Archive';
+      if (res.error) {
+        alert(res.error.message);
+      } else {
+        EDITING_TEACHING_ID = null;
         document.getElementById('t-pub-form').reset();
         loadTeachingsArchive();
       }
