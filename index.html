@@ -839,6 +839,14 @@
             📚 Explore Full Teachings Library &amp; Archives →
           </a>
         </div>
+            <!-- Featured Video Podcast Spotlight (Auto-Loads Latest Featured Episode) -->
+        <div id="homepage-podcast-spotlight" style="margin-top: 22px;"></div>
+
+        <div style="margin-top: 14px; text-align: center;">
+          <a href="podcasts.html" style="display: inline-block; padding: 13px 22px; border-radius: 12px; background: #B91C1C; color: #FFFFFF; border: 2px solid #D9A82E; font-size: 13px; font-weight: 800; text-decoration: none; letter-spacing: 0.03em;">
+            🎥 Watch All Video Podcasts &amp; Broadcasts →
+          </a>
+        </div>
   </section>
 
   <!-- CONSULTANCY TRIAGE & FINANCIALBOARDMENT -->
@@ -1078,6 +1086,45 @@
       }
 
       window.addEventListener('load', runSpotlightRotator);
+    })();
+  </script>
+    <script>
+    (function () {
+      async function loadHomepagePodcast() {
+        var mount = document.getElementById('homepage-podcast-spotlight');
+        if (!mount) return;
+        if (!window.supabase) {
+          setTimeout(loadHomepagePodcast, 400);
+          return;
+        }
+
+        var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+        var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+        var sb = window.supabase.createClient(url, key);
+
+        var res = await sb.from('podcasts').select('*').eq('is_featured', true).order('created_at', { ascending: false }).limit(1);
+        if (!res.data || res.data.length === 0) return;
+
+        var p = res.data.item(0);
+        var ytMatch = p.video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+        var playerHtml = ytMatch
+          ? '<div style="position:relative; padding-bottom:56.25%; height:0; border-radius:12px; overflow:hidden; background:#000; margin:10px 0;">' +
+              '<iframe src="https://www.' + 'youtube' + '.com/embed/' + ytMatch[1] + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute; top:0; left:0; width:100%; height:100%;"></iframe>' +
+            '</div>'
+          : '<video controls playsinline webkit-playsinline preload="metadata" style="width:100%; max-height:380px; border-radius:12px; background:#000; margin:10px 0; display:block;" src="' + p.video_url + '"></video>';
+
+        mount.innerHTML = '<article style="background: #050B1A; border: 2px solid #D9A82E; border-radius: 16px; padding: 18px; color: #F8FAFC; box-shadow: 0 10px 24px rgba(5,11,26,0.18);">' +
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:6px;">' +
+            '<span style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#FACC15;">🎥 FEATURED VIDEO PODCAST • ' + p.series + '</span>' +
+            '<span style="font-size:11px; font-weight:700; color:#38BDF8;">' + p.episode_date + '</span>' +
+          '</div>' +
+          '<h4 style="margin:0 0 6px 0; font-size:18px; font-weight:800; color:#FFFFFF; line-height:1.35;">' + p.title + '</h4>' +
+          playerHtml +
+          '<p style="margin:6px 0 0 0; font-size:13px; color:#CBD5E1; line-height:1.55;">' + p.summary + '</p>' +
+        '</article>';
+      }
+
+      window.addEventListener('load', loadHomepagePodcast);
     })();
   </script>
 </body>
