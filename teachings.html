@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Prophetic Teachings Archive | Leave Me Alone Movement</title>
+  <link rel="icon" type="image/jpeg" href="logo.png.jpg" />
+  <link rel="apple-touch-icon" href="logo.png.jpg" />
+  <script>
+    (function () {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.' + 'jsdelivr' + '.net/npm/@supabase/supabase-js@2';
+      document.head.appendChild(s);
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #050B1A; color: #F8FAFC; padding-bottom: 50px; }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(5, 11, 26, 0.96); border-bottom: 1.5px solid rgba(217, 168, 46, 0.4); padding: 12px 16px; }
+    .hdr-row { max-width: 820px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 999px; border: 2px solid #D9A82E; object-fit: cover; }
+    .pill { padding: 7px 11px; border-radius: 10px; border: 1px solid rgba(217, 168, 46, 0.45); background: rgba(217, 168, 46, 0.12); color: #FACC15; font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .search-box { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(217, 168, 46, 0.45); background: #0B1938; color: #FFFFFF; font-size: 14px; margin-bottom: 12px; }
+    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .cat-btn { white-space: nowrap; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: #0B1938; color: #CBD5E1; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .cat-btn.active { background: #D9A82E; color: #050B1A; border-color: #FACC15; font-weight: 800; }
+    .t-card { background: #0B1938; border: 1.5px solid rgba(217, 168, 46, 0.35); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .t-card.priority { border-color: #FACC15; box-shadow: 0 8px 24px rgba(217, 168, 46, 0.15); }
+    .inp { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #050B1A; color: #FFFFFF; font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-row">
+      <div class="brand">
+        <img src="logo.png.jpg" alt="Crest" />
+        <div>
+          <div style="font-size: 17px; font-weight: 900; color: #FACC15; letter-spacing: 0.04em;">PROPHETIC TEACHINGS</div>
+          <div style="font-size: 11px; font-weight: 700; color: #38BDF8;">Complete Searchable Archive</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <a href="index.html" class="pill">← Site</a>
+        <a href="mingle-tingle.html" class="pill">Mingle-Tingle</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <input id="t-search" class="search-box" type="search" placeholder="🔍 Search teachings by keyword, date (e.g. 27/12/2026), or Scripture..." oninput="renderTeachingsList()" />
+
+    <div class="cat-bar" id="cat-bar">
+      <button type="button" class="cat-btn active" onclick="setTeachingCat('ALL', this)">All Messages</button>
+      <button type="button" class="cat-btn" onclick="setTeachingCat('National Reformation / ANAGA', this)">ANAGA Reformation</button>
+      <button type="button" class="cat-btn" onclick="setTeachingCat('Spiritual Warfare / DOB', this)">Department of Battle</button>
+      <button type="button" class="cat-btn" onclick="setTeachingCat('Marriage & Family', this)">Marriage &amp; Family</button>
+      <button type="button" class="cat-btn" onclick="setTeachingCat('Daughters of Zion', this)">Daughters of Zion</button>
+      <button type="button" class="cat-btn" onclick="setTeachingCat('Prophetic Address', this)">Prophetic Address</button>
+    </div>
+
+    <div id="teachings-feed">
+      <p style="color: #94A3B8; font-size: 13px;">Loading prophetic archive...</p>
+    </div>
+    <!-- Admin Publisher & Masked Sign-In -->
+    <div style="margin-top: 24px; padding: 16px; border-radius: 16px; background: #0B1938; border: 1.5px solid rgba(217,168,46,0.4);">
+      <div id="t-login-wrap" style="text-align: right;">
+        <button type="button" onclick="var f=document.getElementById('t-login-form'); f.style.display=f.style.display==='none'?'block':'none';" style="background: none; border: none; color: #94A3B8; font-size: 11px; text-decoration: underline; cursor: pointer;">
+          🔐 Pastor / Admin Sign In to Publish
+        </button>
+        <form id="t-login-form" onsubmit="loginTeachingsAdmin(event)" style="display: none; margin-top: 10px; text-align: left;">
+          <input id="t-em" class="inp" type="email" required placeholder="Admin Email" />
+          <input id="t-pw" class="inp" type="password" required placeholder="Admin Password" />
+          <button type="submit" style="margin-top: 10px; width: 100%; padding: 10px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; cursor: pointer;">Sign In</button>
+        </form>
+      </div>
+
+      <div id="t-admin-pub" style="display: none;">
+        <h3 style="margin: 0 0 8px 0; font-size: 14px; color: #FACC15; text-transform: uppercase;">✍️ Admin: Publish New Teaching</h3>
+        <form id="t-pub-form" onsubmit="publishNewTeaching(event)">
+          <input id="tp-title" class="inp" type="text" required placeholder="Teaching Title" />
+          <input id="tp-date" class="inp" type="text" required placeholder="Date / Timestamp (e.g., 28/12/2026)" />
+          <select id="tp-cat" class="inp">
+            <option value="National Reformation / ANAGA">National Reformation / ANAGA</option>
+            <option value="Spiritual Warfare / DOB">Spiritual Warfare / DOB</option>
+            <option value="Marriage & Family">Marriage &amp; Family</option>
+            <option value="Daughters of Zion">Daughters of Zion</option>
+            <option value="Prophetic Address">Prophetic Address</option>
+          </select>
+          <input id="tp-ref" class="inp" type="text" placeholder="Scripture References (e.g., Galatians 5:1; Mark 10:28)" />
+          <textarea id="tp-sum" class="inp" rows="2" required placeholder="Short 2-sentence summary for cards..."></textarea>
+          <textarea id="tp-body" class="inp" rows="6" required placeholder="Complete teaching message..."></textarea>
+          <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #FACC15; font-weight: 700;">
+            <input id="tp-prio" type="checkbox" style="width: 18px; height: 18px;" /> 📌 Pin as Priority on Homepage Spotlight
+          </label>
+          <button type="submit" id="tp-btn" style="margin-top: 12px; width: 100%; padding: 11px; border-radius: 10px; border: none; background: #D9A82E; color: #050B1A; font-weight: 800; cursor: pointer;">
+            Publish to Archive
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    var ALL_TEACHINGS = [];
+    var ACTIVE_CAT = 'ALL';
+    var IS_T_ADMIN = false;
+    var sbClient = null;
+
+    function getSb() {
+      if (!sbClient && window.supabase) {
+        var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+        var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+        sbClient = window.supabase.createClient(url, key);
+      }
+      return sbClient;
+    }
+
+    function setTeachingCat(cat, btn) {
+      ACTIVE_CAT = cat;
+      document.querySelectorAll('.cat-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderTeachingsList();
+    }
+
+    function shareTeaching(idx) {
+      var t = ALL_TEACHINGS[idx];
+      if (!t) return;
+      var link = 'https://' + 'gk-art595.github.io/Leave-Me-Alone/teachings.html';
+      var text = '📖 ' + t.title + ' (' + t.teaching_date + ')\n' + (t.scripture_ref || '') + '\n\n' + t.full_body + '\n\nRead more teachings: ' + link;
+      if (navigator.share) {
+        navigator.share({ title: t.title, text: text, url: link }).catch(function () {});
+      } else {
+        window.open('https://wa.me' + encodeURIComponent(text), '_blank');
+      }
+    }
+
+    async function togglePriority(id, currentVal) {
+      var sb = getSb();
+      if (!sb) return;
+      await sb.from('teachings').update({ is_priority: !currentVal }).eq('id', id);
+      loadTeachingsArchive();
+    }
+
+    function renderTeachingsList() {
+      var q = (document.getElementById('t-search').value || '').toLowerCase().trim();
+      var box = document.getElementById('teachings-feed');
+      var filtered = ALL_TEACHINGS.filter(function (t) {
+        var catOk = ACTIVE_CAT === 'ALL' || t.category === ACTIVE_CAT;
+        var qOk = !q || (t.title + ' ' + t.teaching_date + ' ' + (t.scripture_ref || '') + ' ' + t.full_body).toLowerCase().indexOf(q) !== -1;
+        return catOk && qOk;
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = '<p style="color:#94A3B8; font-size:13px;">No teachings matched your filter.</p>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(function (t) {
+        var origIdx = ALL_TEACHINGS.indexOf(t);
+        return '<article class="t-card ' + (t.is_priority ? 'priority' : '') + '">' +
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:8px;">' +
+            '<span style="font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(217,168,46,0.18); color:#FACC15;">' +
+              (t.is_priority ? '📌 PRIORITY • ' : '') + t.category + ' • ' + t.teaching_date +
+            '</span>' +
+            (IS_T_ADMIN ? '<button type="button" onclick="togglePriority(\'' + t.id + '\',' + t.is_priority + ')" style="background:none; border:1px solid #D9A82E; color:#FACC15; border-radius:6px; font-size:10px; padding:2px 7px; cursor:pointer;">' + (t.is_priority ? 'Unpin Priority' : '📌 Pin Priority') + '</button>' : '') +
+          '</div>' +
+          '<h3 style="margin:0 0 6px 0; font-size:18px; color:#FFFFFF; line-height:1.35;">' + t.title + '</h3>' +
+          (t.scripture_ref ? '<p style="margin:0 0 8px 0; font-size:12px; font-weight:700; color:#38BDF8;">' + t.scripture_ref + '</p>' : '') +
+          '<p style="margin:0 0 10px 0; font-size:13px; color:#E2E8F0; line-height:1.6;">' + t.summary + '</p>' +
+          '<details style="padding:12px; border-radius:12px; background:#050B1A; border:1px solid rgba(255,255,255,0.12);">' +
+            '<summary style="font-size:13px; font-weight:800; color:#D9A82E; cursor:pointer;">📖 Read Full Teaching</summary>' +
+            '<p style="margin:10px 0 0 0; font-size:14px; color:#CBD5E1; line-height:1.7; white-space:pre-line;">' + t.full_body + '</p>' +
+          '</details>' +
+          '<div style="margin-top:10px; text-align:right;">' +
+            '<button type="button" onclick="shareTeaching(' + origIdx + ')" class="pill">📤 Share Teaching</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    async function loadTeachingsArchive() {
+      var sb = getSb();
+      if (!sb) { setTimeout(loadTeachingsArchive, 300); return; }
+      var res = await sb.from('teachings').select('*').order('is_priority', { ascending: false }).order('created_at', { ascending: false });
+      if (res.data) {
+        ALL_TEACHINGS = res.data;
+        renderTeachingsList();
+      }
+      var auth = await sb.auth.getUser();
+      if (auth.data && auth.data.user) {
+        var prof = await sb.from('profiles').select('role').eq('id', auth.data.user.id).single();
+        if (prof.data && prof.data.role === 'admin') {
+          IS_T_ADMIN = true;
+          document.getElementById('t-login-wrap').style.display = 'none';
+          document.getElementById('t-admin-pub').style.display = 'block';
+          renderTeachingsList();
+        }
+      }
+    }
+
+    async function loginTeachingsAdmin(e) {
+      e.preventDefault();
+      var sb = getSb();
+      var res = await sb.auth.signInWithPassword({
+        email: document.getElementById('t-em').value.trim(),
+        password: document.getElementById('t-pw').value
+      });
+      if (res.error) alert(res.error.message);
+      else loadTeachingsArchive();
+    }
+
+    async function publishNewTeaching(e) {
+      e.preventDefault();
+      var sb = getSb();
+      var btn = document.getElementById('tp-btn');
+      btn.disabled = true; btn.textContent = 'Publishing...';
+      var ins = await sb.from('teachings').insert({
+        title: document.getElementById('tp-title').value.trim(),
+        teaching_date: document.getElementById('tp-date').value.trim(),
+        category: document.getElementById('tp-cat').value,
+        scripture_ref: document.getElementById('tp-ref').value.trim(),
+        summary: document.getElementById('tp-sum').value.trim(),
+        full_body: document.getElementById('tp-body').value.trim(),
+        is_priority: document.getElementById('tp-prio').checked
+      });
+      btn.disabled = false; btn.textContent = 'Publish to Archive';
+      if (ins.error) alert(ins.error.message);
+      else {
+        document.getElementById('t-pub-form').reset();
+        loadTeachingsArchive();
+      }
+    }
+
+    window.addEventListener('load', loadTeachingsArchive);
+  </script>
+</body>
+</html>
