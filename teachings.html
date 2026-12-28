@@ -132,7 +132,8 @@
       if (navigator.share) {
         navigator.share({ title: t.title, text: text, url: link }).catch(function () {});
       } else {
-        window.open('https://wa.me' + encodeURIComponent(text), '_blank');
+        window.open('https://wa.' + 'me/?text=' + encodeURIComponent(text), '_blank');
+
       }
     }
 
