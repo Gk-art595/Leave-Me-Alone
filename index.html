@@ -1141,19 +1141,29 @@
       }
     }, true);
   </script>
-    <script>
-    document.addEventListener('click', function (e) {
-      var el = e.target;
-      while (el && el !== document.body) {
-        if (el.children.length <= 1 && el.textContent && el.textContent.indexOf('Justice Messengers') !== -1) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          window.location.assign('justice-messengers.html');
-          return;
+   <script>
+    (function () {
+      // Add new ministry pages here as we build them (Exact label -> HTML filename)
+      var MINISTRY_PAGES = {
+        "Justice Messengers": "justice-messengers.html"
+      };
+
+      document.addEventListener('click', function (e) {
+        var el = e.target;
+        while (el && el !== document.body) {
+          if (el.children.length === 0 && el.textContent) {
+            var label = el.textContent.replace('→', '').trim();
+            if (MINISTRY_PAGES[label]) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              window.location.assign(MINISTRY_PAGES[label]);
+              return;
+            }
+          }
+          el = el.parentNode;
         }
-        el = el.parentNode;
-      }
-    }, true);
+      }, true);
+    })();
   </script>
 </body>
 </html>
