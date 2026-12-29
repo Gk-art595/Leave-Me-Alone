@@ -1127,5 +1127,20 @@
       window.addEventListener('load', loadHomepagePodcast);
     })();
   </script>
+    <script>
+    window.addEventListener('load', function () {
+      var grid = document.getElementById('drawerPillarsGrid');
+      if (!grid) return;
+      grid.querySelectorAll('a, li, span, div').forEach(function (el) {
+        if (el.children.length === 0 && el.textContent.trim() === 'Justice Messengers') {
+          if (el.tagName === 'A') {
+            el.href = 'justice-messengers.html';
+          } else {
+            el.innerHTML = '<a href="justice-messengers.html" style="color:inherit; text-decoration:none; display:block;">Justice Messengers →</a>';
+          }
+        }
+      });
+    });
+  </script>
 </body>
 </html>
