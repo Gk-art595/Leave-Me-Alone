@@ -940,10 +940,17 @@
       }
     ];
 
+        const ministryRoutes = {
+      "Justice Messengers Department": "justice-messengers.html"
+    };
+
     document.getElementById("drawerPillarsGrid").innerHTML = pillarsData.map(p => `
       <div class="pillar-box">
         <h4>${p.name}</h4>
-        <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+        <ul>${p.items.map(i => ministryRoutes[i]
+          ? `<li><a href="${ministryRoutes[i]}" style="color: #FACC15; font-weight: 700; text-decoration: none;">${i} →</a></li>`
+          : `<li>${i}</li>`
+        ).join("")}</ul>
       </div>
     `).join("");
 
