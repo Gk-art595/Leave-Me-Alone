@@ -1141,29 +1141,5 @@
       }
     }, true);
   </script>
-  <script>
-    window.addEventListener('load', function () {
-      var pages = {
-        "Justice Messengers": "justice-messengers.html"
-      };
-      var grid = document.getElementById('drawerPillarsGrid');
-      if (!grid) return;
-
-      var items = grid.querySelectorAll('a, button, li, span, div');
-      for (var i = 0; i < items.length; i++) {
-        var el = items[i];
-        var label = (el.textContent || '').replace('→', '').trim();
-        if (pages[label] && el.children.length === 0) {
-          el.style.cursor = 'pointer';
-          (function (url) {
-            el.addEventListener('click', function (ev) {
-              ev.stopPropagation();
-              window.location.href = url;
-            });
-          })(pages[label]);
-        }
-      }
-    });
-  </script>
 </body>
 </html>
