@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mingle-tingle-v18';
+const CACHE_NAME = 'mingle-tingle-v19';
 const CORE_ASSETS = [
   './mingle-tingle.html',
    './amingle.html',
