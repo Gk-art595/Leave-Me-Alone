@@ -613,6 +613,44 @@
       </div>
     </div>
   </header>
+  <style>
+    @keyframes noticePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 168, 46, 0.55); border-color: #D9A82E; }
+      50% { box-shadow: 0 0 18px 4px rgba(217, 168, 46, 0.35); border-color: #FACC15; }
+    }
+    @keyframes dotPing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.5; }
+    }
+    .kingdom-notice-bar {
+      max-width: 1120px;
+      margin: 12px auto 0 auto;
+      padding: 0 16px;
+    }
+    .kingdom-notice-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #0B1938 0%, #162854 100%);
+      border: 1.5px solid #D9A82E;
+      text-decoration: none;
+      color: #F8FAFC;
+      animation: noticePulse 2.4s infinite ease-in-out;
+    }
+    .notice-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #EF4444;
+      display: inline-block;
+      margin-right: 6px;
+      animation: dotPing 1.4s infinite ease-in-out;
+    }
+  </style>
+  <div id="kingdom-notice-mount" class="kingdom-notice-bar" style="display:none;"></div>
 
   <!-- HERO DIGITAL COMMAND CENTER -->
   <section id="top" class="hero">
@@ -1148,6 +1186,36 @@
         el = el.parentNode;
       }
     }, true);
+  </script>
+    <script>
+    (function () {
+      async function loadKingdomNotice() {
+        var mount = document.getElementById('kingdom-notice-mount');
+        if (!mount) return;
+        if (!window.supabase) { setTimeout(loadKingdomNotice, 400); return; }
+
+        var url = 'https://' + 'ldmuqlgxlolgyoiimxmi' + '.supabase.co';
+        var key = 'sb_publishable_5VC1QsS-QLK0vDB8DCgyzw_qsHPoB3e';
+        var sb = window.supabase.createClient(url, key);
+
+        var res = await sb.from('notice_board').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(1);
+        if (!res.data || res.data.length === 0) return;
+
+        var n = res.data.item(0);
+        mount.style.display = 'block';
+        mount.innerHTML = '<a href="' + n.target_url + '" class="kingdom-notice-link">' +
+          '<div>' +
+            '<div style="font-size:10px; font-weight:900; letter-spacing:0.06em; color:#FACC15; text-transform:uppercase; margin-bottom:2px;">' +
+              '<span class="notice-dot"></span>' + n.badge +
+            '</div>' +
+            '<div style="font-size:14px; font-weight:800; color:#FFFFFF; line-height:1.35;">' + n.headline + '</div>' +
+            (n.subtext ? '<div style="font-size:12px; color:#CBD5E1; margin-top:2px;">' + n.subtext + '</div>' : '') +
+          '</div>' +
+          '<span style="padding:7px 11px; border-radius:9px; background:#D9A82E; color:#050B1A; font-size:11px; font-weight:900; white-space:nowrap;">OPEN →</span>' +
+        '</a>';
+      }
+      window.addEventListener('load', loadKingdomNotice);
+    })();
   </script>
 </body>
 </html>
