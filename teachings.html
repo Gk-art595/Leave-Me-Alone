@@ -99,6 +99,30 @@
           </button>
         </form>
       </div>
+              <hr style="border: 0; border-top: 1px solid rgba(217,168,46,0.3); margin: 20px 0;" />
+        <h3 style="margin: 0 0 8px 0; font-size: 14px; color: #38BDF8; text-transform: uppercase;">📢 Update Homepage Notice Board (No-Code)</h3>
+        <form id="nb-pub-form" onsubmit="publishHomepageNotice(event)">
+          <select id="nb-badge" class="inp">
+            <option value="🎥 NEW VIDEO PODCAST">🎥 NEW VIDEO PODCAST</option>
+            <option value="📖 NEW TEACHING SERIES">📖 NEW TEACHING SERIES</option>
+            <option value="🚨 URGENT ABUSE / JUSTICE ALERT">🚨 URGENT ABUSE / JUSTICE ALERT</option>
+            <option value="🎓 CEAPS KINGDOM EDUCATION">🎓 CEAPS KINGDOM EDUCATION</option>
+            <option value="🕊️ CONFERENCE / SPECIAL BROADCAST">🕊️ CONFERENCE / SPECIAL BROADCAST</option>
+          </select>
+          <input id="nb-headline" class="inp" type="text" required placeholder="Announcement Headline (e.g., New Video Broadcasts Live Now →)" />
+          <input id="nb-subtext" class="inp" type="text" placeholder="Short supporting line (optional)" />
+          <select id="nb-target" class="inp">
+            <option value="podcast.html">Link to: Video Podcasts (podcast.html)</option>
+            <option value="teachings.html">Link to: Prophetic Teachings (teachings.html)</option>
+            <option value="mingle-tingle.html">Link to: MINGLE-TINGLE / Abuse Verification (mingle-tingle.html)</option>
+            <option value="justice-messengers.html">Link to: Justice Messengers (justice-messengers.html)</option>
+            <option value="divorce-court.html">Link to: Before The Divorce Court (divorce-court.html)</option>
+            <option value="amingle.html">Link to: AMINGLE Kids App (amingle.html)</option>
+          </select>
+          <button type="submit" id="nb-btn" style="margin-top: 12px; width: 100%; padding: 11px; border-radius: 10px; border: none; background: #38BDF8; color: #050B1A; font-weight: 900; cursor: pointer;">
+            📢 Push Live to Homepage Notice Board
+          </button>
+        </form>
     </div>
   </main>
 
@@ -275,6 +299,30 @@
         EDITING_TEACHING_ID = null;
         document.getElementById('t-pub-form').reset();
         loadTeachingsArchive();
+      }
+    }
+    async function publishHomepageNotice(e) {
+      e.preventDefault();
+      var sb = getSb();
+      var btn = document.getElementById('nb-btn');
+      btn.disabled = true;
+      btn.textContent = 'Updating Notice Board...';
+
+      var ins = await sb.from('notice_board').insert({
+        badge: document.getElementById('nb-badge').value,
+        headline: document.getElementById('nb-headline').value.trim(),
+        subtext: document.getElementById('nb-subtext').value.trim(),
+        target_url: document.getElementById('nb-target').value,
+        is_active: true
+      });
+
+      btn.disabled = false;
+      btn.textContent = '📢 Push Live to Homepage Notice Board';
+      if (ins.error) {
+        alert(ins.error.message);
+      } else {
+        document.getElementById('nb-pub-form').reset();
+        alert('✅ Homepage Notice Board updated live!');
       }
     }
 
