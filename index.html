@@ -1201,7 +1201,7 @@
         var res = await sb.from('notice_board').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(1);
         if (!res.data || res.data.length === 0) return;
 
-        var n = res.data.item(0);
+        var n = res.data[0];
         mount.style.display = 'block';
         mount.innerHTML = '<a href="' + n.target_url + '" class="kingdom-notice-link">' +
           '<div>' +
